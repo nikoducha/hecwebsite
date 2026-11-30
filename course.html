@@ -56,6 +56,11 @@ a{color:var(--acc);font-weight:700}
   var s=(await sb.auth.getSession()).data.session;
   if(!s){location.replace('index.html');return}
   // Newer terms not accepted yet: the course list asks first (checked while the course downloads; never blocks if the table can't be read)
+  // This course's progress as saved in the account, fetched while the course downloads.
+  // [key in this browser, key in the progress table]; keep in step with the course list in index.html.
+  var PK={statistics:['stat2.v1','progress-statistics'],mathematics:['math1.v1','progress-mathematics'],economics:['eco1.v3','progress-economics'],'financial-accounting':['fa2.v1','progress-accounting'],'computer-models':['mi.v1','progress-computer-models'],'management-ethics':['mgmt2.v1','progress-management'],'mathematics-two':['math2.v1','progress-mathematics-two'],'statistics-two':['statii.v1','progress-statistics-two'],programming:['prog.v1','progress-programming'],'organisational-behavior':['ob.v1','progress-organisational-behavior'],'economics-two':['eco2.v1','progress-economics-two'],'droit-entreprise':['droit.v1','progress-droit-entreprise']};
+  var pk=PK[slug]||null;
+  var acct=pk?sb.from('progress').select('state').eq('user_id',s.user.id).eq('key',pk[1]).maybeSingle().then(function(x){return x},function(e){return {error:e}}):null;
   var terms=CFG.TERMS_VERSION?sb.from('agreements').select('version').eq('user_id',s.user.id).eq('doc','terms').order('version',{ascending:false}).limit(1).then(function(x){return x},function(e){return {error:e}}):null;
   var r=await fetch(CFG.SUPABASE_URL+'/functions/v1/course?c='+encodeURIComponent(slug)+(I.lang!=='en'?'&lang='+I.lang:''),{headers:{Authorization:'Bearer '+s.access_token,apikey:CFG.SUPABASE_ANON_KEY}});
   if(r.status===401){location.replace('index.html');return}
@@ -75,6 +80,17 @@ a{color:var(--acc);font-weight:700}
   try{ if(localStorage.getItem('hec_uid')!==uid){ // another account used this browser: don't mix progress
     Object.keys(localStorage).filter(function(k){return k.indexOf('sb-')!==0}).forEach(function(k){localStorage.removeItem(k)});
     localStorage.setItem('hec_uid',uid)} }catch(e){}
+  // Progress lives in the account. Before the course starts, this browser gets the account's copy (the course
+  // reads it from here), so every device shows the same progress. Exception: changes this browser could not
+  // save to the account (offline; listed in hec_pending) are sent to the account first instead.
+  function pending(){try{return JSON.parse(localStorage.getItem('hec_pending')||'{}')||{}}catch(e){return {}}}
+  function setPending(k,on){try{var p=pending();if(on)p[k]=1;else delete p[k];if(Object.keys(p).length)localStorage.setItem('hec_pending',JSON.stringify(p));else localStorage.removeItem('hec_pending')}catch(e){}}
+  if(pk){try{
+   var local=localStorage.getItem(pk[0]);
+   if(pending()[pk[1]]&&local){var up=await sb.from('progress').upsert({user_id:uid,key:pk[1],state:local,updated:Date.now()});if(!up.error)setPending(pk[1],false)}
+   else{var a2=await acct;if(a2&&!a2.error&&a2.data&&typeof a2.data.state==='string'&&a2.data.state&&a2.data.state!==local)localStorage.setItem(pk[0],a2.data.state)}
+  }catch(e){}}
+  var seq={};
   window.claude={use:function(name){
     if(name==='user')return Promise.resolve({id:function(){return Promise.resolve(uid)}});
     if(name!=='db')return Promise.resolve(null);
@@ -83,7 +99,8 @@ a{color:var(--acc);font-weight:700}
       return {
         get:function(){return sb.from('progress').select('state,updated').eq('key',key).maybeSingle().then(function(x){
           if(x.error)throw x.error;var d=x.data;return {exists:!!d,data:function(){return d?{state:d.state,updated:d.updated}:undefined}}})},
-        set:function(o){return sb.from('progress').upsert({user_id:uid,key:key,state:String(o.state),updated:o.updated||Date.now()}).then(function(x){if(x.error)throw x.error})}
+        set:function(o){var n=seq[key]=(seq[key]||0)+1;setPending(key,true); // cleared once the account has it
+          return sb.from('progress').upsert({user_id:uid,key:key,state:String(o.state),updated:o.updated||Date.now()}).then(function(x){if(x.error)throw x.error;if(seq[key]===n)setPending(key,false)})}
       }}})}};
   var T=window.HEC_TRACK?window.HEC_TRACK(sb,served):function(){};
   T('course_open',{course:slug});

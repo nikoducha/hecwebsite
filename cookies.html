@@ -179,6 +179,15 @@ code,.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;fon
    </div>
 
    <div class="item">
+    <h3><code>hec_pending</code></h3>
+    <dl class="facts">
+     <dt>What it is for</dt><dd>Only exists for a moment, or while you are offline: it lists courses whose latest progress has not reached your account yet, so it is sent the next time you open that course.</dd>
+     <dt>What it holds</dt><dd>The names of those courses, for example <code>progress-statistics</code>.</dd>
+     <dt>How long it stays</dt><dd>Until the progress has reached your account.</dd>
+    </dl>
+   </div>
+
+   <div class="item">
     <h3><code>hec_uid</code></h3>
     <dl class="facts">
      <dt>What it is for</dt><dd>Remembers which account last opened a course in this browser, so the progress of two accounts never gets mixed up.</dd>
@@ -190,7 +199,7 @@ code,.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;fon
    <div class="item">
     <h3>Course progress: one item per course you open</h3>
     <dl class="facts">
-     <dt>What it is for</dt><dd>Your progress in that course: sections marked “Got it”, solved exercises, flashcards, and mini-test and past-paper results. The same progress is saved to your account, so you also find it on your other devices.</dd>
+     <dt>What it is for</dt><dd>A copy of your progress in that course: sections marked “Got it”, solved exercises, flashcards, and mini-test and past-paper results. Your progress is saved to your account; each time you open a course, the account’s copy is loaded here, so every device shows the same progress.</dd>
      <dt>Names</dt><dd><ul class="keys">
       <li><code>stat2.v1</code> Statistics I</li><li><code>math1.v1</code> Mathematics I</li><li><code>eco1.v3</code> Economics I</li>
       <li><code>fa2.v1</code> Financial Accounting</li><li><code>mi.v1</code> Computer Models I</li><li><code>mgmt2.v1</code> Management and Ethics</li>
@@ -282,6 +291,15 @@ code,.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;fon
    </div>
 
    <div class="item">
+    <h3><code>hec_pending</code></h3>
+    <dl class="facts">
+     <dt>À quoi il sert</dt><dd>N’existe qu’un instant, ou tant que vous êtes hors connexion : il liste les cours dont la dernière progression n’est pas encore arrivée dans votre compte, pour l’envoyer la prochaine fois que vous ouvrez ce cours.</dd>
+     <dt>Ce qu’il contient</dt><dd>Le nom de ces cours, par exemple <code>progress-statistics</code>.</dd>
+     <dt>Durée</dt><dd>Jusqu’à ce que la progression soit arrivée dans votre compte.</dd>
+    </dl>
+   </div>
+
+   <div class="item">
     <h3><code>hec_uid</code></h3>
     <dl class="facts">
      <dt>À quoi il sert</dt><dd>Retient quel compte a ouvert un cours en dernier dans ce navigateur, pour que la progression de deux comptes ne se mélange jamais.</dd>
@@ -293,7 +311,7 @@ code,.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;fon
    <div class="item">
     <h3>Progression : un élément par cours ouvert</h3>
     <dl class="facts">
-     <dt>À quoi il sert</dt><dd>Votre progression dans ce cours : sections marquées « Compris », exercices résolus, fiches, et résultats des mini-tests et des anciens examens. La même progression est enregistrée dans votre compte, pour que vous la retrouviez sur vos autres appareils.</dd>
+     <dt>À quoi il sert</dt><dd>Une copie de votre progression dans ce cours : sections marquées « Compris », exercices résolus, fiches, et résultats des mini-tests et des anciens examens. Votre progression est enregistrée dans votre compte ; chaque fois que vous ouvrez un cours, la copie du compte est chargée ici, pour que tous vos appareils affichent la même progression.</dd>
      <dt>Noms</dt><dd><ul class="keys">
       <li><code>stat2.v1</code> Statistique I</li><li><code>math1.v1</code> Mathématiques I</li><li><code>eco1.v3</code> Économie I</li>
       <li><code>fa2.v1</code> Comptabilité financière</li><li><code>mi.v1</code> Modèles informatiques I</li><li><code>mgmt2.v1</code> Management et éthique</li>
