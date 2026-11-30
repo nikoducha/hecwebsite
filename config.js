@@ -7,5 +7,9 @@ window.HEC_CONFIG = {
   // COURSE_PRICE_CHF_CENTS in the Supabase function secrets (200 = CHF 2): keep the two the same.
   // true = paywall OFF (everyone signed in can open the courses). Set to false to charge again.
   FREE_ACCESS: false,
-  PRICE_LABEL: 'CHF 2'
+  PRICE_LABEL: 'CHF 2',
+  // Date of the current Terms of use and Privacy policy (the "Last updated" date on legal.html).
+  // When you change either text, set this to the new date (YYYY-MM-DD): every signed-in person
+  // is then asked once, on the course list, to accept the new version before opening a course.
+  TERMS_VERSION: '2026-11-30'
 };

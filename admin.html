@@ -107,6 +107,25 @@ tbody tr:hover{background:var(--bg2)}
 .search{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 10px;font-size:14.5px;min-width:180px}
 .err{background:var(--errbg);color:var(--err);border-radius:10px;padding:10px 14px;font-weight:600}
 .foot{font-size:13px;color:var(--fg3);margin:0}
+/* Statistics / Inbox tabs */
+.ptabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line)}
+.ptabs button{display:inline-flex;align-items:center;gap:8px;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:none;padding:10px 14px;font-weight:700;font-size:15.5px;color:var(--fg2)}
+.ptabs button:hover{color:var(--fg)}
+.ptabs button[aria-selected="true"]{color:var(--acc);border-bottom-color:var(--acc)}
+.badge{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 7px;border-radius:99px;background:var(--acc);color:var(--onacc);font-size:12.5px;font-weight:700}
+.stack{display:flex;flex-direction:column;gap:18px}
+/* Inbox */
+.inbox{list-style:none;margin:0;padding:0}
+.inbox li{display:flex;flex-direction:column;gap:8px;padding:14px 2px;border-bottom:1px solid var(--line)}
+.inbox li:last-child{border-bottom:0}
+.inbox li.done{opacity:.72}
+.inbox .mh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:14.5px}
+.inbox .mh time{margin-left:auto;color:var(--fg3);font-size:13px;white-space:nowrap}
+.inbox .mc{font-size:14px;color:var(--fg2)}
+.inbox .mb{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.55}
+.inbox .ma{display:flex;flex-wrap:wrap;gap:8px}
+.inbox a{color:var(--acc)}
+a.ctl{text-decoration:none;color:inherit}
 </style>
 </head>
 <body>
@@ -124,6 +143,20 @@ tbody tr:hover{background:var(--bg2)}
 <div class="wrap">
  <div class="msgbox" id="gate" hidden></div>
  <main id="app" hidden>
+  <div class="ptabs" role="tablist" aria-label="Admin sections">
+   <button type="button" role="tab" id="tab-stats" aria-selected="true" aria-controls="p-stats">Statistics</button>
+   <button type="button" role="tab" id="tab-inbox" aria-selected="false" aria-controls="p-inbox" tabindex="-1">Inbox <span class="badge" id="inboxcount" hidden></span></button>
+  </div>
+
+  <section class="card" id="p-inbox" role="tabpanel" aria-labelledby="tab-inbox" hidden>
+   <header><h2>Inbox</h2><span class="sub">messages from the contact page, newest first</span>
+    <div class="seg" id="inboxfilter" role="group" aria-label="Show messages"><button type="button" data-f="new" aria-pressed="true">New</button><button type="button" data-f="done" aria-pressed="false">Done</button><button type="button" data-f="all" aria-pressed="false">All</button></div>
+   </header>
+   <div class="err" id="inboxerr" hidden></div>
+   <ul class="inbox" id="inbox" aria-live="polite"></ul>
+  </section>
+
+  <div class="stack" id="p-stats" role="tabpanel" aria-labelledby="tab-stats">
   <div class="err" id="err" hidden></div>
   <section class="kpis" id="kpis" aria-label="Key numbers"></section>
 
@@ -194,6 +227,7 @@ tbody tr:hover{background:var(--bg2)}
     <th>Top course</th><th>Access</th></tr></thead><tbody id="users"></tbody></table></div>
   </section>
   <p class="foot" id="foot"></p>
+  </div>
  </main>
 </div>
 <div class="tip" id="tip" hidden></div>
@@ -392,6 +426,63 @@ document.querySelectorAll('[data-s]').forEach(function(b){b.addEventListener('cl
 $('themebtn').addEventListener('click',function(){var r=document.documentElement,dark=r.getAttribute('data-theme')!=='dark';r.setAttribute('data-theme',dark?'dark':'light');try{localStorage.setItem('hec_theme',dark?'dark':'light')}catch(e){}});
 var rz;addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(render,150)});
 
+/* ---------- inbox (messages table, filled by the form on contact.html) ---------- */
+var TOPIC={error:'Mistake in a course',payment:'Payment or access',account:'Account or data',partnership:'Partnership',other:'Other'};
+var ib={filter:'new',busy:false};
+function noTable(e){return /PGRST205|42P01|does not exist|schema cache/i.test((e&&(e.code+' '+e.message))||'')}
+function inboxErr(e){$('inboxerr').textContent=noTable(e)?'The messages table is not set up yet: run supabase-contact-and-terms.sql in the Supabase SQL editor.':'Could not load the messages: '+((e&&e.message)||e);$('inboxerr').hidden=false}
+async function countNew(){
+ var r=await sb.from('messages').select('id',{count:'exact',head:true}).eq('status','new');
+ var n=r.error?0:(r.count||0);$('inboxcount').textContent=String(n);$('inboxcount').hidden=!n;
+}
+async function loadInbox(){
+ if(ib.busy)return;ib.busy=true;
+ try{
+  var q=sb.from('messages').select('id,created_at,user_id,name,email,topic,course,section,body,status').order('created_at',{ascending:false}).limit(200);
+  if(ib.filter!=='all')q=q.eq('status',ib.filter);
+  var r=await q;
+  if(r.error){inboxErr(r.error);$('inbox').innerHTML='';return}
+  $('inboxerr').hidden=true;
+  var rows=r.data||[];
+  if(!rows.length){$('inbox').innerHTML='<li class="empty">'+(ib.filter==='new'?'No new messages.':'No messages here.')+'</li>';return}
+  $('inbox').innerHTML=rows.map(function(m){
+   var tl=TOPIC[m.topic]||m.topic,subj='Re: '+tl+(m.course?' · '+cname(m.course):'');
+   var mail='mailto:'+encodeURIComponent(m.email).replace(/%40/g,'@')+'?subject='+encodeURIComponent(subj);
+   var where=m.topic==='error'&&(m.course||m.section)?'<div class="mc">'+(m.course?'<strong>'+esc(cname(m.course))+'</strong> · <a href="course.html?c='+encodeURIComponent(m.course)+'" target="_blank" rel="noopener">open the course</a>':'')+(m.section?(m.course?'<br>':'')+'Section: '+esc(m.section):'')+'</div>':'';
+   var done=m.status==='done';
+   return '<li class="'+(done?'done':'')+'"><div class="mh"><span class="pill'+(done?' g':'')+'">'+esc(tl)+'</span><strong>'+esc(m.name)+'</strong><a href="'+esc(mail)+'">'+esc(m.email)+'</a>'+(m.user_id?'<span class="muted">· has an account</span>':'')+
+    '<time datetime="'+esc(m.created_at)+'" title="'+esc(new Date(m.created_at).toLocaleString('en-CH',{timeZone:'Europe/Zurich'}))+'">'+esc(ago(m.created_at))+'</time></div>'+where+
+    '<p class="mb">'+esc(m.body)+'</p><div class="ma"><a class="ctl" href="'+esc(mail)+'">Reply by email</a><button class="ctl" type="button" data-id="'+m.id+'" data-to="'+(done?'new':'done')+'">'+(done?'Move back to new':'Mark as done')+'</button></div></li>';
+  }).join('');
+ }catch(e){inboxErr(e)}
+ finally{ib.busy=false}
+}
+$('inbox').addEventListener('click',async function(e){
+ var b=e.target.closest('button[data-id]');if(!b)return;
+ b.disabled=true;
+ var r=await sb.from('messages').update({status:b.getAttribute('data-to')}).eq('id',+b.getAttribute('data-id'));
+ if(r.error){b.disabled=false;inboxErr(r.error);return}
+ await loadInbox();countNew();
+ var first=$('inbox').querySelector('button[data-id]');if(first)first.focus();else $('tab-inbox').focus();
+});
+$('inboxfilter').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;ib.filter=b.getAttribute('data-f');$('inboxfilter').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});loadInbox()});
+function pick(which){
+ var inbox=which==='inbox';
+ $('tab-stats').setAttribute('aria-selected',String(!inbox));$('tab-inbox').setAttribute('aria-selected',String(inbox));
+ $('tab-stats').tabIndex=inbox?-1:0;$('tab-inbox').tabIndex=inbox?0:-1;
+ $('p-stats').hidden=inbox;$('p-inbox').hidden=!inbox;
+ if(inbox){loadInbox();countNew()}else render();
+ try{history.replaceState(null,'',inbox?'#inbox':location.pathname+location.search)}catch(e){}
+}
+$('tab-stats').addEventListener('click',function(){pick('stats')});
+$('tab-inbox').addEventListener('click',function(){pick('inbox')});
+document.querySelector('.ptabs').addEventListener('keydown',function(e){
+ if(['ArrowLeft','ArrowRight','Home','End'].indexOf(e.key)<0)return;
+ e.preventDefault();var to=$('tab-stats').getAttribute('aria-selected')==='true'?'inbox':'stats';
+ if(e.key==='Home')to='stats';if(e.key==='End')to='inbox';
+ pick(to);$('tab-'+to).focus();
+});
+
 /* ---------- start ---------- */
 function gate(html){$('gate').innerHTML=html;$('gate').hidden=false;$('app').hidden=true}
 (async function(){
@@ -400,6 +491,9 @@ function gate(html){$('gate').innerHTML=html;$('gate').hidden=false;$('app').hid
  var a=await sb.rpc('is_admin');
  if(a.error||a.data!==true)return gate('<h1 style="font-size:26px">Admins only</h1><p>This account ('+esc(s.user.email)+') doesn’t have admin access.</p><p><a href="index.html">Back to the courses</a></p>');
  $('app').hidden=false;
+ if(location.hash==='#inbox')pick('inbox');
+ countNew();
+ setInterval(function(){if(document.visibilityState!=='visible')return;countNew();if(!$('p-inbox').hidden)loadInbox()},60000);
  await loadStats();
  pollFeed(true);
  setInterval(function(){if(document.visibilityState==='visible')pollFeed(false)},5000);

@@ -95,24 +95,39 @@ td{color:var(--fg2)}
 /* ---- contact page ---- */
 .ghost{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:8px 14px;font-weight:600;font-size:15px}
 .ghost:hover{border-color:var(--acc)}
-.legal h2{margin-top:6px}
-.mailcard{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:24px 0 10px;padding:20px 22px;border-radius:18px;background:var(--accbg)}
-.mailcard .mail{font:600 clamp(20px,5vw,26px)/1.2 var(--serif);color:var(--fg);text-underline-offset:4px;overflow-wrap:anywhere;margin-right:auto}
+.legal h2{margin:6px 0 10px}
+.legal .formcard{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px 22px 24px;margin:24px 0 10px}
+.formcard h2{font-size:clamp(22px,3.4vw,26px)!important;margin:0 0 16px!important}
+.formcard form{display:flex;flex-direction:column;gap:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px;color:var(--fg2)}
+.f input,.f select,.f textarea{font:inherit;font-size:16px;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--fg);width:100%;min-width:0}
+.f textarea{resize:vertical;min-height:150px;line-height:1.5}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--acc)}
+.f [aria-invalid="true"]{border-color:var(--err)}
+.legal .hint{margin:0;font-weight:400;font-size:13.5px;line-height:1.45;color:var(--fg3)}
+.errfields{display:flex;flex-direction:column;gap:16px;padding:14px 14px 16px;border-radius:14px;background:var(--bg2)}
+.check{display:flex;align-items:flex-start;gap:10px;font-size:14.5px;line-height:1.45;color:var(--fg2)}
+.check input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--acc)}
+.legal .msg{margin:0;background:var(--errbg);color:var(--err);border-radius:10px;padding:10px 12px;font-size:15px;font-weight:600}
+.legal .msg.info{background:var(--infobg);color:var(--info)}
+.legal .msg:focus{outline:2px solid var(--acc);outline-offset:2px}
+.primary{align-self:flex-start;border:0;background:var(--acc);color:var(--onacc);border-radius:12px;padding:12px 20px;font-weight:700;font-size:17px}
+.primary:hover{background:var(--acc2)}
+.primary[disabled]{opacity:.6;cursor:progress}
+.hp{position:absolute!important;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+.mailcard{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:12px 0 10px;padding:18px 20px;border-radius:18px;background:var(--accbg)}
+.mailcard .mail{font:600 clamp(19px,4.8vw,24px)/1.2 var(--serif);color:var(--fg);text-underline-offset:4px;overflow-wrap:anywhere;margin-right:auto}
 .mailcard .mail:hover{color:var(--acc)}
 .copystatus{flex-basis:100%;margin:0!important;font-size:14.5px;font-weight:600;color:var(--fg2)}
 .copystatus:empty{display:none}
-.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:14px 0 8px}
-.topic{display:flex;flex-direction:column;gap:6px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--fg);text-decoration:none;transition:border-color .2s,transform .2s}
-.topic:hover{border-color:var(--acc);transform:translateY(-2px)}
-.topic b{font:700 17px/1.3 var(--sans);color:var(--fg)}
-.topic span{color:var(--fg2);font-size:15px;line-height:1.5}
-.topic em{margin-top:auto;padding-top:4px;font-style:normal;font-weight:700;font-size:14.5px;color:var(--acc)}
+.legal .emailsec{margin-top:30px;padding:0;border-bottom:0}
 .aside{margin:30px 0 8px;padding:18px 20px;border:1px solid var(--line);border-left:4px solid var(--ochre);border-radius:14px;background:var(--card)}
 .aside h2{font-size:22px!important;margin:0 0 6px!important}
 .aside p{margin:0!important}
 .sitefoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px}
 .sitefoot a[aria-current="page"]{text-decoration:none;font-weight:700;color:var(--fg2)}
-@media(prefers-reduced-motion:reduce){.topic{transition:none}.topic:hover{transform:none}}
+@media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}.legal .formcard{padding:18px 16px 20px;border-radius:18px}.primary{align-self:stretch}}
 </style>
 </head>
 <body>
@@ -125,73 +140,76 @@ td{color:var(--fg2)}
 <main class="legal">
  <p><a class="back" href="index.html" data-i18n="back_courses">← Back to the courses</a></p>
 
- <article lang="en" data-lang="en">
-  <header class="lhero">
-   <p class="eyebrow">Contact</p>
-   <h1>Write to us</h1>
-   <p class="lead">HEC BSc1 Study Hub is run by Niko and Agaba, two students. Send us an email and we answer within 48 hours.</p>
-  </header>
+ <header class="lhero">
+  <p class="eyebrow" data-i18n="contact">Contact</p>
+  <h1 data-i18n="c_h1">Write to us</h1>
+  <p class="lead" data-i18n="c_lead">HEC BSc1 Study Hub is run by Niko and Agaba, two students. Send us a message and we answer within 48 hours.</p>
+ </header>
 
+ <section class="formcard" aria-labelledby="f-h">
+  <h2 id="f-h" data-i18n="f_h">Send us a message</h2>
+  <form id="cform" novalidate>
+   <div class="two">
+    <label class="f" for="f-name"><span data-i18n="first_name">First name</span>
+     <input id="f-name" name="name" type="text" autocomplete="given-name" maxlength="80" required>
+    </label>
+    <label class="f" for="f-email"><span data-i18n="email">Email</span>
+     <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="200" required>
+    </label>
+   </div>
+
+   <label class="f" for="f-topic"><span data-i18n="f_topic">What is it about?</span>
+    <select id="f-topic" name="topic" required aria-describedby="f-topichint">
+     <option value="" data-i18n="f_topic_pick">Choose a topic</option>
+     <option value="error" data-i18n="t_error">A mistake in a course</option>
+     <option value="payment" data-i18n="t_payment">Payment or access</option>
+     <option value="account" data-i18n="t_account">Your account or your data</option>
+     <option value="partnership" data-i18n="t_partnership">Partnership</option>
+     <option value="other" data-i18n="t_other">Something else</option>
+    </select>
+   </label>
+   <p class="hint" id="f-topichint" hidden></p>
+
+   <div class="errfields" id="f-errfields" hidden>
+    <label class="f" for="f-course"><span data-i18n="f_course">Course</span>
+     <select id="f-course" name="course"><option value="" data-i18n="f_course_pick">Choose a course</option></select>
+    </label>
+    <label class="f" for="f-section"><span data-i18n="f_section">Chapter or section</span>
+     <input id="f-section" name="section" type="text" maxlength="200" aria-describedby="f-sectionhint">
+     <span class="hint" id="f-sectionhint" data-i18n="f_section_hint">For example: 3.2 Compound interest</span>
+    </label>
+   </div>
+
+   <label class="f" for="f-body"><span data-i18n="f_message">Your message</span>
+    <textarea id="f-body" name="body" rows="6" minlength="10" maxlength="5000" required></textarea>
+   </label>
+
+   <div class="hp" aria-hidden="true"><label for="f-website">Website</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+
+   <label class="check" for="f-consent"><input id="f-consent" type="checkbox" required><span><span data-i18n="f_consent">I agree that you store this message to answer me.</span> <a href="legal.html#privacy" data-i18n="privacy_link">Privacy policy</a></span></label>
+
+   <p class="msg" id="f-msg" role="alert" hidden></p>
+   <p class="msg info" id="f-ok" role="status" tabindex="-1" hidden></p>
+   <button class="primary" type="submit" id="f-send" data-i18n="f_send">Send message</button>
+  </form>
+ </section>
+
+ <section class="emailsec" aria-labelledby="mail-h">
+  <h2 id="mail-h" data-i18n="c_email_h">Prefer email?</h2>
   <div class="mailcard">
    <a class="mail" href="mailto:nikolas.ducha@gmail.com">nikolas.ducha@gmail.com</a>
    <button class="ghost" type="button" data-copy="nikolas.ducha@gmail.com" data-i18n="copy_email">Copy address</button>
    <p class="copystatus" role="status"></p>
   </div>
-  <p>Write from the email address you use on the site, so we can find your account.</p>
+  <p data-i18n="c_from">Write from the email address you use on the site, so we can find your account.</p>
+ </section>
 
-  <section aria-labelledby="topics-h">
-   <h2 id="topics-h">What is it about?</h2>
-   <p>Pick a topic: your email app opens with the subject already filled in.</p>
-   <div class="topics">
-    <a class="topic" href="mailto:nikolas.ducha@gmail.com?subject=Mistake%20in%20a%20course&amp;body=Course%3A%20%0D%0ASection%20%28number%20and%20title%29%3A%20%0D%0AWhat%20is%20wrong%3A%20%0D%0A"><b>A mistake in a course</b><span>Name the course and the section (number and title), and tell us what is wrong.</span><em>Write an email <span aria-hidden="true">→</span></em></a>
-    <a class="topic" href="mailto:nikolas.ducha@gmail.com?subject=Payment%20or%20access&amp;body=Email%20of%20my%20account%3A%20%0D%0ADate%20of%20payment%3A%20%0D%0AWhat%20happened%3A%20%0D%0A"><b>Payment or access</b><span>Tell us the date you paid. Never send card details: we never see them.</span><em>Write an email <span aria-hidden="true">→</span></em></a>
-    <a class="topic" href="mailto:nikolas.ducha@gmail.com?subject=My%20account&amp;body=Email%20of%20my%20account%3A%20%0D%0AMy%20question%3A%20%0D%0A"><b>Your account or your data</b><span>Trouble logging in, an account you deleted by mistake (write within 7 days), or a question about your data.</span><em>Write an email <span aria-hidden="true">→</span></em></a>
-    <a class="topic" href="mailto:nikolas.ducha@gmail.com?subject=Partnership"><b>Partnership</b><span>Student associations, class groups or anyone who would like to work with us.</span><em>Write an email <span aria-hidden="true">→</span></em></a>
-    <a class="topic" href="mailto:nikolas.ducha@gmail.com?subject=Other"><b>Something else</b><span>An idea, a course you would like to see, or anything else.</span><em>Write an email <span aria-hidden="true">→</span></em></a>
-   </div>
-  </section>
+ <div class="aside">
+  <h2 data-i18n="c_not_h">We are not HEC Lausanne</h2>
+  <p data-i18n="c_not_p">We are students and this site is independent. For your timetable, exams, grades or enrolment, contact HEC Lausanne or UNIL directly.</p>
+ </div>
 
-  <div class="aside">
-   <h2>We are not HEC Lausanne</h2>
-   <p>We are students and this site is independent. For your timetable, exams, grades or enrolment, contact HEC Lausanne or UNIL directly.</p>
-  </div>
-
-  <p>Postal address and who is responsible for the site: <a href="legal.html#notice">Legal notice</a>.</p>
- </article>
-
- <article lang="fr" data-lang="fr" hidden>
-  <header class="lhero">
-   <p class="eyebrow">Contact</p>
-   <h1>Écris-nous</h1>
-   <p class="lead">HEC BSc1 Study Hub est géré par Niko et Agaba, deux étudiants. Envoie-nous un e-mail : nous répondons dans les 48 heures.</p>
-  </header>
-
-  <div class="mailcard">
-   <a class="mail" href="mailto:nikolas.ducha@gmail.com">nikolas.ducha@gmail.com</a>
-   <button class="ghost" type="button" data-copy="nikolas.ducha@gmail.com" data-i18n="copy_email">Copier l’adresse</button>
-   <p class="copystatus" role="status"></p>
-  </div>
-  <p>Écris depuis l’adresse e-mail que tu utilises sur le site, pour que nous trouvions ton compte.</p>
-
-  <section aria-labelledby="topics-h-fr">
-   <h2 id="topics-h-fr">C’est à quel sujet ?</h2>
-   <p>Choisis un sujet : ton application e-mail s’ouvre avec l’objet déjà rempli.</p>
-   <div class="topics">
-    <a class="topic" href="mailto:nikolas.ducha@gmail.com?subject=Erreur%20dans%20un%20cours&amp;body=Cours%20%3A%20%0D%0ASection%20%28num%C3%A9ro%20et%20titre%29%20%3A%20%0D%0ACe%20qui%20ne%20va%20pas%20%3A%20%0D%0A"><b>Une erreur dans un cours</b><span>Indique le cours, la section (numéro et titre) et ce qui ne va pas.</span><em>Écrire un e-mail <span aria-hidden="true">→</span></em></a>
-    <a class="topic" href="mailto:nikolas.ducha@gmail.com?subject=Paiement%20ou%20acc%C3%A8s&amp;body=E-mail%20de%20mon%20compte%20%3A%20%0D%0ADate%20du%20paiement%20%3A%20%0D%0ACe%20qui%20s%E2%80%99est%20pass%C3%A9%20%3A%20%0D%0A"><b>Paiement ou accès</b><span>Indique la date de ton paiement. N’envoie jamais tes données de carte : nous ne les voyons jamais.</span><em>Écrire un e-mail <span aria-hidden="true">→</span></em></a>
-    <a class="topic" href="mailto:nikolas.ducha@gmail.com?subject=Mon%20compte&amp;body=E-mail%20de%20mon%20compte%20%3A%20%0D%0AMa%20question%20%3A%20%0D%0A"><b>Ton compte ou tes données</b><span>Problème de connexion, compte supprimé par erreur (écris dans les 7 jours) ou question sur tes données.</span><em>Écrire un e-mail <span aria-hidden="true">→</span></em></a>
-    <a class="topic" href="mailto:nikolas.ducha@gmail.com?subject=Partenariat"><b>Partenariat</b><span>Associations d’étudiants, groupes de classe ou toute personne qui aimerait travailler avec nous.</span><em>Écrire un e-mail <span aria-hidden="true">→</span></em></a>
-    <a class="topic" href="mailto:nikolas.ducha@gmail.com?subject=Autre"><b>Autre chose</b><span>Une idée, un cours que tu aimerais voir ou autre chose.</span><em>Écrire un e-mail <span aria-hidden="true">→</span></em></a>
-   </div>
-  </section>
-
-  <div class="aside">
-   <h2>Nous ne sommes pas HEC Lausanne</h2>
-   <p>Nous sommes des étudiants et ce site est indépendant. Pour ton horaire, tes examens, tes notes ou ton inscription, contacte directement HEC Lausanne ou l’UNIL.</p>
-  </div>
-
-  <p>Adresse postale et responsables du site : <a href="legal.html#notice">Mentions légales</a>.</p>
- </article>
+ <p><span data-i18n="c_postal">Postal address and who is responsible for the site:</span> <a href="legal.html#notice" data-i18n="legal">Legal notice</a></p>
 </main>
 
 <footer class="sitefoot">
@@ -199,22 +217,101 @@ td{color:var(--fg2)}
  <nav aria-label="Legal"><a href="legal.html#notice" data-i18n="legal">Legal notice</a><a href="legal.html#privacy" data-i18n="privacy">Privacy</a><a href="legal.html#terms" data-i18n="terms">Terms</a><a href="cookies.html" data-i18n="cookies">Cookies</a><a href="contact.html" data-i18n="contact" aria-current="page">Contact</a></nav>
 </footer>
 
-<script src="i18n.js?v=20261130b"></script>
+<script src="i18n.js?v=20261130c"></script>
+<script src="config.js?v=20261130c"></script>
+<script src="vendor/supabase.min.js"></script>
+<script src="notice.js?v=20261130c"></script>
 <script>
 (function(){
- var I=window.HEC_I18N,t=I.t;
+ 'use strict';
+ var I=window.HEC_I18N,t=I.t,CFG=window.HEC_CONFIG||{};
+ function $(id){return document.getElementById(id)}
+ /* same order and slugs as the course list on index.html */
+ var COURSES=['statistics','mathematics','economics','financial-accounting','computer-models','management-ethics','mathematics-two','statistics-two','programming','organisational-behavior','economics-two','droit-entreprise'];
+ var TOPICS=['error','payment','account','partnership','other'];
+ var sb=null;
+ try{if(window.supabase&&/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(CFG.SUPABASE_URL||''))sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY)}catch(e){console.error(e)}
+
+ /* ---------- language ---------- */
+ function fillCourses(){
+  var sel=$('f-course'),cur=sel.value;
+  while(sel.options.length>1)sel.remove(1);
+  COURSES.forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=t('n:'+c);sel.appendChild(o)});
+  sel.value=cur;
+ }
  function show(){
   I.apply();
-  var l=I.lang==='fr'?'fr':'en';
-  document.querySelectorAll('article[data-lang]').forEach(function(a){a.hidden=a.getAttribute('data-lang')!==l});
-  document.documentElement.lang=l;
   document.title=t('contact_title');
+  fillCourses();topicChanged();
   document.querySelectorAll('.copystatus').forEach(function(s){s.textContent=''});
+  if(!$('f-msg').hidden&&$('f-msg').dataset.k)$('f-msg').textContent=t($('f-msg').dataset.k);
+  if(!$('f-ok').hidden)$('f-ok').textContent=t('f_ok');
  }
- document.getElementById('langslot').appendChild(I.switcher());
+ $('langslot').appendChild(I.switcher());
  window.HEC_ON_LANG=show;
+
+ /* ---------- topic: hint, and course + section only for a mistake ---------- */
+ function topicChanged(){
+  var v=$('f-topic').value;
+  $('f-topichint').hidden=!v;$('f-topichint').textContent=v?t('th_'+v):'';
+  $('f-errfields').hidden=v!=='error';
+ }
+ $('f-topic').addEventListener('change',function(){topicChanged();$('f-topic').removeAttribute('aria-invalid')});
+
+ /* ---------- filled in from a course ("Report a mistake") or the address bar ---------- */
+ var q=new URLSearchParams(location.search),secId=(q.get('section')||'').replace(/[^\w.:-]/g,'').slice(0,80);
+ fillCourses();
+ if(TOPICS.indexOf(q.get('topic'))>=0)$('f-topic').value=q.get('topic');
+ else if(q.get('topic')==='mistake')$('f-topic').value='error';
+ if(COURSES.indexOf(q.get('course'))>=0)$('f-course').value=q.get('course');
+ if(q.get('title'))$('f-section').value=q.get('title').slice(0,200);
+ else if(secId)$('f-section').value=secId;
  show();
- /* "Copy address", for people whose email link opens no app */
+
+ /* signed in: fill in the name and email of the account */
+ if(sb)sb.auth.getSession().then(function(r){
+  var s=r&&r.data&&r.data.session;if(!s)return;
+  var u=s.user||{},md=u.user_metadata||{};
+  if(!$('f-name').value&&md.full_name)$('f-name').value=String(md.full_name).slice(0,80);
+  if(!$('f-email').value&&u.email)$('f-email').value=u.email;
+ },function(){});
+
+ /* ---------- send ---------- */
+ var EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+ function fail(key,field){
+  var m=$('f-msg');m.dataset.k=key;m.textContent=t(key);m.hidden=false;$('f-ok').hidden=true;
+  if(field){field.setAttribute('aria-invalid','true');field.focus()}
+ }
+ ['f-name','f-email','f-course','f-body','f-consent'].forEach(function(id){$(id).addEventListener('input',function(){this.removeAttribute('aria-invalid')})});
+ $('cform').addEventListener('submit',async function(ev){
+  ev.preventDefault();
+  $('f-msg').hidden=true;
+  var name=$('f-name').value.trim(),email=$('f-email').value.trim(),topic=$('f-topic').value,course=$('f-course').value,
+      section=$('f-section').value.trim(),body=$('f-body').value.trim();
+  if(!name)return fail('v_name',$('f-name'));
+  if(!EMAIL.test(email))return fail('v_email',$('f-email'));
+  if(TOPICS.indexOf(topic)<0)return fail('v_topic',$('f-topic'));
+  if(topic==='error'&&!course)return fail('v_course',$('f-course'));
+  if(body.length<10)return fail('v_message',$('f-body'));
+  if(!$('f-consent').checked)return fail('v_consent',$('f-consent'));
+  if($('f-website').value){done();return} /* a robot filled in the hidden field: pretend it worked */
+  if(!sb)return fail('f_fail');
+  if(topic==='error'&&secId&&section.indexOf('#'+secId)<0)section=(section?section+' ':'')+'#'+secId;
+  var btn=$('f-send');btn.disabled=true;btn.textContent=t('f_sending');
+  try{
+   var r=await sb.from('messages').insert({name:name,email:email,topic:topic,
+    course:topic==='error'?course:null,section:topic==='error'&&section?section.slice(0,300):null,body:body});
+   if(r.error){console.error(r.error);return fail(/rate_limit/.test(r.error.message||'')?'f_rate':'f_fail')}
+   done();
+  }catch(e){console.error(e);fail('f_fail')}
+  finally{btn.disabled=false;btn.textContent=t('f_send')}
+ });
+ function done(){
+  $('f-body').value='';$('f-consent').checked=false;
+  var ok=$('f-ok');ok.textContent=t('f_ok');ok.hidden=false;ok.focus();
+ }
+
+ /* ---------- "Copy address", for people whose email link opens no app ---------- */
  function fallbackCopy(text){
   var f=document.createElement('textarea');f.value=text;f.setAttribute('readonly','');f.style.position='fixed';f.style.opacity='0';
   document.body.appendChild(f);f.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(f);return ok;
@@ -222,12 +319,12 @@ td{color:var(--fg2)}
  document.querySelectorAll('[data-copy]').forEach(function(b){
   b.addEventListener('click',function(){
    var text=b.getAttribute('data-copy'),out=b.parentNode.querySelector('.copystatus');
-   function done(ok){out.textContent=t(ok?'copied':'copy_fail')}
-   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(text).then(function(){done(true)},function(){done(fallbackCopy(text))});
-   else done(fallbackCopy(text));
+   function res(ok){out.textContent=t(ok?'copied':'copy_fail')}
+   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(text).then(function(){res(true)},function(){res(fallbackCopy(text))});
+   else res(fallbackCopy(text));
   });
  });
- document.getElementById('themebtn').addEventListener('click',function(){
+ $('themebtn').addEventListener('click',function(){
   var r=document.documentElement,dark=r.getAttribute('data-theme')!=='dark';
   r.setAttribute('data-theme',dark?'dark':'light');try{localStorage.setItem('hec_theme',dark?'dark':'light')}catch(e){}
  });

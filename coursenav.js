@@ -24,6 +24,11 @@
   '.hec-secs a.on b{background:var(--acc);border-color:var(--acc);color:var(--card)}'+
   '.hec-secs a.done b{background:var(--greenbg,var(--card));border-color:var(--green,var(--line));color:var(--green,var(--fg2))}'+
   '.sec,.glsec{scroll-margin-top:14px}'+
+  /* "Report a mistake" link next to each "Got it" button */
+  '.hec-report{display:inline-flex;align-items:center;gap:6px;margin:10px 0 0 14px;font-size:13.5px;font-weight:600;line-height:1.3;color:var(--fg3,var(--fg2));text-decoration:underline;text-underline-offset:2px;vertical-align:middle}'+
+  '.hec-report:hover{color:var(--acc)}.hec-report:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}.hec-report svg{width:14px;height:14px;flex:none}'+
+  '.hec-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}'+
+  '@media print{.hec-report{display:none}}'+
   '@media(prefers-reduced-motion:reduce){.top,.hec-navwrap,.navwrap{transition:none}}'+
   /* course menu always above the rest of the header */
   '.top .cmenu{z-index:50}.cm-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}'+
@@ -103,8 +108,29 @@
   });
  }
  var pending=0;
- function refresh(){if(pending)return;pending=requestAnimationFrame(function(){pending=0;navs.forEach(rebuild)})}
+ function refresh(){if(pending)return;pending=requestAnimationFrame(function(){pending=0;navs.forEach(rebuild);reports()})}
  navs.forEach(rebuild);
+
+ /* "Report a mistake" next to every "Got it" button: opens the contact form in a new tab,
+    already filled in with this course and section (contact.html?topic=error&course=…&section=…&title=…) */
+ var SLUG=(new URLSearchParams(location.search).get('c')||'').replace(/[^a-z-]/g,''),I18=window.HEC_I18N;
+ function tr(k,f){var x=I18&&I18.t?I18.t(k):k;return x&&x!==k?x:f}
+ var REPORT=tr('report_mistake','Report a mistake'),NEWTAB=tr('report_newtab','(opens in a new tab)');
+ function reports(){
+  if(!SLUG)return;
+  [].forEach.call(D.querySelectorAll('.got[data-got]'),function(b){
+   var nx=b.nextElementSibling;if(nx&&nx.classList.contains('hec-report'))return;
+   var sec=b.closest('article.sec,article.glsec,[data-sec]'),h=sec&&sec.querySelector('h3,h2');
+   var id=(sec&&sec.id)||b.getAttribute('data-got')||'';
+   var a=D.createElement('a');a.className='hec-report';a.target='_blank';a.rel='noopener';
+   a.href='contact.html?topic=error&course='+encodeURIComponent(SLUG)+(id?'&section='+encodeURIComponent(id):'')+
+    (h?'&title='+encodeURIComponent(h.textContent.replace(/\s+/g,' ').trim().slice(0,150)):'');
+   a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"/></svg><span></span><span class="hec-sr"></span>';
+   a.children[1].textContent=REPORT;a.children[2].textContent=' '+NEWTAB;
+   b.insertAdjacentElement('afterend',a);
+  });
+ }
+ reports();
  try{new MutationObserver(refresh).observe(D.querySelector('main')||D.body,{subtree:true,attributes:true,attributeFilter:['class','hidden']})}catch(e){}
 
  /* show / hide */

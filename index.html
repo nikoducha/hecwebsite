@@ -245,6 +245,14 @@ a.course{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,bord
 .primary.danger:hover{background:var(--err);filter:brightness(1.1)}
 .sitefoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;margin:40px 0 28px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--fg3)}
 .lfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;padding:22px 0 0;margin-top:-40px;border-top:1px solid var(--line);font-size:13.5px;color:var(--fg3)}
+/* terms acceptance pop-up (agreements table) */
+dialog.terms{width:100%;max-width:min(520px,calc(100vw - 32px));border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--fg);padding:26px 26px 24px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+dialog.terms::backdrop{background:rgba(16,20,12,.6)}
+dialog.terms h2{font-size:clamp(22px,4vw,28px);margin-bottom:12px}
+dialog.terms p{margin:0 0 12px;color:var(--fg2)}
+dialog.terms a{color:var(--acc);font-weight:700;text-underline-offset:2px}
+dialog.terms .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+@media(max-width:560px){dialog.terms{padding:22px 18px 20px}dialog.terms .row>*{flex:1 1 100%}}
 
 /* scroll reveal (only when JS is on and motion is OK) */
 .anim .rv{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
@@ -491,6 +499,14 @@ a.course{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,bord
    <div class="msg" id="del-msg" role="alert" hidden style="margin-top:12px"></div>
   </section>
 
+  <dialog class="terms" id="termsdlg" aria-labelledby="tm-h" aria-describedby="tm-p">
+   <h2 id="tm-h" data-i18n="tm_h">Please accept our terms</h2>
+   <p id="tm-p"></p>
+   <p><a href="legal.html#terms" target="_blank" rel="noopener" data-i18n="tm_read">Read the terms and the privacy policy</a></p>
+   <div class="msg" id="tm-msg" role="alert" hidden></div>
+   <div class="row"><button class="primary" type="button" id="tm-yes" data-i18n="tm_accept">I accept</button><button class="ghost" type="button" id="tm-out" data-i18n="signout">Sign out</button></div>
+  </dialog>
+
   <footer class="sitefoot">
    <span data-i18n="l_foot">Independent study aid built from student notes · not official HEC material</span>
    <nav aria-label="Legal"><a href="legal.html#notice" data-i18n="legal">Legal notice</a><a href="legal.html#privacy" data-i18n="privacy">Privacy</a><a href="legal.html#terms" data-i18n="terms">Terms</a><a href="cookies.html" data-i18n="cookies">Cookies</a><a href="contact.html" data-i18n="contact">Contact</a></nav>
@@ -498,8 +514,9 @@ a.course{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,bord
  </section>
 </main>
 
-<script src="i18n.js?v=20261130b"></script>
-<script src="config.js"></script>
+<script src="i18n.js?v=20261130c"></script>
+<script src="config.js?v=20261130c"></script>
+<script src="notice.js?v=20261130c"></script>
 <script src="track.js"></script>
 <script src="vendor/supabase.min.js"></script>
 <script>
@@ -573,6 +590,7 @@ async function refresh(){
  state.paid=await loadPaid();
  state.ready=true;
  render();
+ checkTerms();
  sb.rpc('is_admin').then(function(r){$('adminlink').hidden=!(r&&r.data===true)},function(){});
 }
 
@@ -599,7 +617,7 @@ function render(){
  $('gate').hidden=signed||!state.ready&&CONFIGURED;
  $('hub').hidden=!signed;$('who').hidden=!signed;
  $('setup-msg').hidden=CONFIGURED;
- if(!signed){$('grid').textContent='';return}
+ if(!signed){$('grid').textContent='';termsFor=null;if($('termsdlg').open)$('termsdlg').close();return}
  $('whoname').textContent=state.user.name;
  $('hello').textContent=state.paid?t('hello_back',state.user.name):t('hello',state.user.name);
  $('price').textContent=price;
@@ -651,7 +669,7 @@ $('form-up').addEventListener('submit',async function(ev){
  if(pw!==pw2)return say('up-msg',t('v_match'));
  if(!$('up-terms').checked)return say('up-msg',t('v_terms'));
  $('up-go').disabled=true;
- var r=await sb.auth.signUp({email:email,password:pw,options:{data:{full_name:name},emailRedirectTo:location.origin+location.pathname}});
+ var r=await sb.auth.signUp({email:email,password:pw,options:{data:{full_name:name,terms_version:CFG.TERMS_VERSION||null},emailRedirectTo:location.origin+location.pathname}});
  $('up-go').disabled=false;
  if(r.error)return say('up-msg',friendly(r.error));
  $('up-pass').value='';$('up-pass2').value='';
@@ -661,6 +679,35 @@ $('form-up').addEventListener('submit',async function(ev){
  }
 });
 $('signout').addEventListener('click',async function(){$('adminlink').hidden=true;if(sb)await sb.auth.signOut();state.user=null;state.paid=false;show('in');render();window.scrollTo(0,0)});
+
+/* ---------- terms acceptance ----------
+   The newest accepted version of the terms is read from the agreements table. When config.js has a newer
+   TERMS_VERSION (or there is no row yet), a pop-up asks to accept before any course can be opened.
+   If the table can't be read (not set up yet, network), nobody is locked out. */
+var termsFor=null;
+function termsDate(){var v=String(CFG.TERMS_VERSION||''),d=new Date(v+'T12:00:00');return isNaN(d)?v:d.toLocaleDateString(I.lang==='fr'?'fr-CH':'en-GB',{day:'numeric',month:'long',year:'numeric'})}
+async function checkTerms(){
+ if(!sb||!state.user||!CFG.TERMS_VERSION||termsFor===state.user.id)return;
+ termsFor=state.user.id;
+ var r=await sb.from('agreements').select('version').eq('user_id',state.user.id).eq('doc','terms').order('version',{ascending:false}).limit(1);
+ if(r.error){console.warn('agreements:',r.error.message);return}
+ var v=r.data&&r.data[0]&&r.data[0].version;
+ if(state.user&&termsFor===state.user.id&&(!v||String(v)<String(CFG.TERMS_VERSION)))openTerms();
+}
+function openTerms(){
+ var d=$('termsdlg');$('tm-p').textContent=t('tm_p',termsDate());clear('tm-msg');
+ if(!d.open){if(d.showModal)d.showModal();else d.setAttribute('open','')}
+ $('tm-yes').focus();
+}
+$('termsdlg').addEventListener('cancel',function(e){e.preventDefault()}); /* Esc does not skip it */
+$('tm-yes').addEventListener('click',async function(){
+ var b=$('tm-yes');b.disabled=true;clear('tm-msg');
+ var r=await sb.from('agreements').insert([{doc:'terms',version:CFG.TERMS_VERSION},{doc:'privacy',version:CFG.TERMS_VERSION}]);
+ b.disabled=false;
+ if(r.error){console.error(r.error);return say('tm-msg',t('tm_fail'))}
+ $('termsdlg').close();
+});
+$('tm-out').addEventListener('click',function(){$('termsdlg').close();$('signout').click()});
 
 /* ---------- payment ---------- */
 $('paybtn').addEventListener('click',async function(){
@@ -802,7 +849,7 @@ if(!REDUCE&&'IntersectionObserver' in window){
 
 /* ---------- language ---------- */
 $('langslot').appendChild(I.switcher());
-window.HEC_ON_LANG=function(){I.apply();show(curForm);render();landing()};
+window.HEC_ON_LANG=function(){I.apply();show(curForm);render();landing();if($('termsdlg').open)$('tm-p').textContent=t('tm_p',termsDate())};
 landing();
 I.apply();
 
