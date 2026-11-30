@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head><script>(function(){var r=document.documentElement,t='light';try{t=localStorage.getItem('hec_theme')||'light'}catch(e){}r.setAttribute('data-theme',t==='dark'?'dark':'light')})()</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cookies and storage · HEC BSc1 Study Hub</title>
+<meta name="description" content="What HEC BSc1 Study Hub keeps in your browser: no cookies, no trackers, only your login, language, theme and course progress. How to remove it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nikoducha.github.io/hecwebsite/cookies.html">
+<meta property="og:title" content="Cookies and storage · HEC BSc1 Study Hub">
+<meta property="og:description" content="What HEC BSc1 Study Hub keeps in your browser: no cookies, no trackers, only your login, language, theme and course progress. How to remove it.">
+<meta property="og:image" content="https://nikoducha.github.io/hecwebsite/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="HEC BSc1 Study Hub: every main BSc1 course, every step shown. A card shows a worked compound-interest example solved line by line.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="vendor/fonts.css">
+<style>
+:root{
+ color-scheme:light;
+ --bg:#f3efe2;--bg2:#e9e4d1;--card:#fbf9f1;--fg:#1d2a21;--fg2:#41503f;--fg3:#6b7767;--line:#d8d2bb;
+ --acc:#2d6a43;--acc2:#1e4b30;--accbg:#e1ecd8;--ochre:#b7791f;--green:#2f7d4f;--herofrom:#1e4b30;--heroto:#3f8a5c;
+ --err:#a4262c;--errbg:#fbe9ea;--info:#1e4b30;--infobg:#e1ecd8;--field:#fff;--onacc:#f3efe2;
+ --shadow:0 1px 2px rgba(60,50,30,.08),0 6px 18px rgba(60,50,30,.06);
+ --serif:'Fraunces',Georgia,'Times New Roman',serif;--sans:'Source Sans 3','Segoe UI',system-ui,-apple-system,sans-serif;--math:'STIX Two Text','Cambria Math','Times New Roman',serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --bg:#0b0b09;--bg2:#141410;--card:#171712;--fg:#f2efe0;--fg2:#c8c4aa;--fg3:#8d8a74;--line:#2e2c1c;
+ --acc:#f0c419;--acc2:#ffd84d;--accbg:#2a2509;--ochre:#e2b25c;--green:#a6d37a;--herofrom:#1d2a0e;--heroto:#0b0b09;
+ --err:#f0a0a4;--errbg:#3a1c1f;--info:#ffd84d;--infobg:#2a2509;--field:#10100c;--onacc:#0b0b09;
+ --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);color-scheme:dark}}
+:root[data-theme="dark"]{
+ --bg:#0b0b09;--bg2:#141410;--card:#171712;--fg:#f2efe0;--fg2:#c8c4aa;--fg3:#8d8a74;--line:#2e2c1c;
+ --acc:#f0c419;--acc2:#ffd84d;--accbg:#2a2509;--ochre:#e2b25c;--green:#a6d37a;--herofrom:#1d2a0e;--heroto:#0b0b09;
+ --err:#f0a0a4;--errbg:#3a1c1f;--info:#ffd84d;--infobg:#2a2509;--field:#10100c;--onacc:#0b0b09;
+ --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 var(--sans);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--serif);line-height:1.2;text-wrap:balance;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-left,0px))}
+.top .wrap{display:flex;align-items:center;gap:12px}
+.brand{font:700 20px/1 var(--serif);letter-spacing:-.01em;display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand i{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--acc);color:var(--onacc);font:italic 700 17px var(--serif)}
+.themebtn{border:1px solid var(--line);background:var(--card);border-radius:10px;width:36px;height:36px}
+.eyebrow{font:700 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ochre);margin:0 0 12px}
+.hec-lang{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.hec-lang button{border:0;background:none;color:var(--fg2);font:700 12.5px var(--sans);padding:6px 9px;cursor:pointer;letter-spacing:.03em}
+.hec-lang button[aria-pressed="true"]{background:var(--acc);color:var(--bg)}
+.hec-lang button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+#langslot{margin-left:auto;display:flex;align-items:center}
+a{color:var(--acc)}
+.legal{max-width:780px;margin:0 auto;padding:34px 0 60px}
+.lhero{padding:8px 0 18px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.lhero h1{font-size:clamp(30px,5vw,44px);letter-spacing:-.015em}
+.lead{color:var(--fg2);font-size:18px;margin:14px 0 20px;max-width:60ch}
+.toc{display:flex;flex-wrap:wrap;gap:8px}
+.toc a{display:inline-block;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);text-decoration:none;font-weight:600;font-size:14.5px}
+.toc a:hover{border-color:var(--acc);color:var(--acc)}
+.legal section{padding:34px 0 6px;border-bottom:1px solid var(--line);scroll-margin-top:64px}
+.legal section:last-of-type{border-bottom:0}
+.legal h2{font-size:clamp(24px,3.6vw,30px);margin:0 0 14px}
+.legal h3{font:700 17.5px/1.35 var(--sans);margin:26px 0 6px;color:var(--fg)}
+.legal p,.legal li{color:var(--fg2)}
+.legal p{margin:8px 0 12px}
+.legal ul{padding-left:22px;margin:8px 0 14px}
+.legal li{margin:5px 0}
+.legal b{color:var(--fg)}
+.facts{display:grid;grid-template-columns:minmax(130px,200px) 1fr;gap:0;margin:6px 0 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.facts dt,.facts dd{margin:0;padding:11px 16px;border-top:1px solid var(--line)}
+.facts dt{font-weight:700;color:var(--fg);font-size:15px}
+.facts dd{color:var(--fg2)}
+.facts dt:first-of-type,.facts dt:first-of-type+dd{border-top:0}
+.tablewrap{overflow-x:auto;margin:10px 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:560px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-top:1px solid var(--line)}
+thead th{border-top:0;background:var(--bg2);font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--fg3)}
+td{color:var(--fg2)}
+.contactline{margin-top:30px!important;padding:16px 18px;border-radius:14px;background:var(--accbg);color:var(--fg)!important;font-weight:600}
+.back{font-weight:600;font-size:15px;text-decoration:none}
+.back:hover{text-decoration:underline}
+.brand{color:var(--fg);text-decoration:none}
+@media(max-width:560px){.facts{grid-template-columns:1fr}.facts dt{border-top:1px solid var(--line);padding-bottom:0}.facts dd{border-top:0;padding-top:2px}.facts dt:first-of-type{border-top:0}.legal{padding-top:22px}}
+.sitefoot{max-width:780px;margin:0 auto;padding:18px 0 28px;border-top:1px solid var(--line);font-size:13.5px;color:var(--fg3)}
+.sitefoot nav{display:flex;flex-wrap:wrap;gap:6px 16px}
+.sitefoot a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+@media print{.top,.toc{display:none}.legal section{break-inside:auto}body{background:#fff;color:#000}}
+/* ---- cookies page ---- */
+.short{list-style:none;padding:0!important;margin:12px 0 16px!important;display:grid;gap:10px}
+.short li{margin:0!important;padding:14px 16px 14px 48px;position:relative;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.short li::before{content:"";position:absolute;left:17px;top:19px;width:16px;height:9px;border-left:3px solid var(--acc);border-bottom:3px solid var(--acc);transform:rotate(-45deg)}
+.item{margin:22px 0 0}
+.item h3{margin:0 0 8px!important}
+code,.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+.item h3 code{font-size:15.5px;font-weight:500;padding:3px 9px;border-radius:8px;background:var(--bg2);border:1px solid var(--line);overflow-wrap:anywhere}
+.keys{list-style:none;padding:0!important;margin:4px 0 0!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 16px}
+.keys li{margin:0!important;font-size:14.5px}
+.keys code{color:var(--fg)}
+.note{margin-top:18px!important;padding:14px 16px;border-radius:14px;background:var(--accbg);color:var(--fg)!important}
+.sitefoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px}
+.sitefoot a[aria-current="page"]{text-decoration:none;font-weight:700;color:var(--fg2)}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+ <a class="brand" href="index.html"><i>H</i>HEC BSc1</a>
+ <div id="langslot"></div>
+ <button class="themebtn" id="themebtn" type="button" data-i18n-label="theme" aria-label="Toggle light / dark theme">◐</button>
+</div></div>
+
+<main class="legal">
+ <p><a class="back" href="index.html" data-i18n="back_courses">← Back to the courses</a></p>
+
+ <article lang="en" data-lang="en">
+  <header class="lhero">
+   <p class="eyebrow">Cookies and storage</p>
+   <h1>Cookies and storage in your browser</h1>
+   <p class="lead">Everything this site keeps in your browser, why, for how long, and how to remove it. Last updated: 30 November 2026.</p>
+   <nav class="toc" aria-label="On this page">
+    <a href="#short">In short</a><a href="#items">What we store</a><a href="#stripe">Stripe</a><a href="#remove">Remove or refuse</a>
+   </nav>
+  </header>
+
+  <section id="short">
+   <h2>In short</h2>
+   <ul class="short">
+    <li><b>No cookies.</b> This site does not set any cookies.</li>
+    <li><b>No analytics or advertising trackers.</b> No outside service follows you on this site.</li>
+    <li><b>A few items in your browser’s local storage</b>, listed below. Each one is needed for the site to work or to remember a choice you made.</li>
+    <li><b>Usage statistics are not kept in your browser.</b> We record in our own database which courses and sections are used, linked to your account. The <a href="legal.html#privacy">privacy policy</a> (section 2.2) explains this and how to object to it.</li>
+   </ul>
+  </section>
+
+  <section id="items">
+   <h2>What we store</h2>
+   <p>Local storage works like a cookie, but it is never sent to a server on its own. The site keeps these items for <span class="mono">nikoducha.github.io</span>:</p>
+
+   <div class="item">
+    <h3><code>sb-okqghomenzzdoxkfogjz-auth-token</code></h3>
+    <dl class="facts">
+     <dt>What it is for</dt><dd>Your login session, created by Supabase, the service that runs our accounts. Without it you would have to log in on every page.</dd>
+     <dt>What it holds</dt><dd>A sign-in token and your account details: ID, email address and first name.</dd>
+     <dt>How long it stays</dt><dd>Until you log out.</dd>
+    </dl>
+   </div>
+
+   <div class="item">
+    <h3><code>hec_lang</code></h3>
+    <dl class="facts">
+     <dt>What it is for</dt><dd>The language you picked. If you never pick one, the site follows your browser’s language and this item does not exist.</dd>
+     <dt>What it holds</dt><dd><code>en</code> or <code>fr</code>.</dd>
+     <dt>How long it stays</dt><dd>Until you clear it.</dd>
+    </dl>
+   </div>
+
+   <div class="item">
+    <h3><code>hec_theme</code></h3>
+    <dl class="facts">
+     <dt>What it is for</dt><dd>The light or dark theme.</dd>
+     <dt>What it holds</dt><dd><code>light</code> or <code>dark</code>.</dd>
+     <dt>How long it stays</dt><dd>Until you clear it.</dd>
+    </dl>
+   </div>
+
+   <div class="item">
+    <h3><code>hec_uid</code></h3>
+    <dl class="facts">
+     <dt>What it is for</dt><dd>Remembers which account last opened a course in this browser, so the progress of two accounts never gets mixed up.</dd>
+     <dt>What it holds</dt><dd>An account ID (no name, no email address).</dd>
+     <dt>How long it stays</dt><dd>Until you clear it or delete your account.</dd>
+    </dl>
+   </div>
+
+   <div class="item">
+    <h3>Course progress: one item per course you open</h3>
+    <dl class="facts">
+     <dt>What it is for</dt><dd>Your progress in that course: sections marked “Got it”, solved exercises, flashcards, and mini-test and past-paper results. The same progress is saved to your account, so you also find it on your other devices.</dd>
+     <dt>Names</dt><dd><ul class="keys">
+      <li><code>stat2.v1</code> Statistics I</li><li><code>math1.v1</code> Mathematics I</li><li><code>eco1.v3</code> Economics I</li>
+      <li><code>fa2.v1</code> Financial Accounting</li><li><code>mi.v1</code> Computer Models I</li><li><code>mgmt2.v1</code> Management and Ethics</li>
+      <li><code>math2.v1</code> Mathematics II</li><li><code>statii.v1</code> Statistics II</li><li><code>prog.v1</code> Programming</li>
+      <li><code>ob.v1</code> Organizational Behavior</li><li><code>eco2.v1</code> Economics II</li><li><code>droit.v1</code> Business Law</li>
+     </ul></dd>
+     <dt>How long it stays</dt><dd>Until you clear it or delete your account.</dd>
+    </dl>
+   </div>
+
+   <p class="note">When a different account opens a course in this browser, the site first deletes all these items except the login session, so it can load that account’s own progress. When you delete your account, the site deletes all of them except the language and theme.</p>
+  </section>
+
+  <section id="stripe">
+   <h2>Stripe’s cookies when you pay</h2>
+   <p>When you click Pay, you leave this site for Stripe’s payment page. Stripe sets its own cookies there to process the payment and prevent fraud. We do not control them and cannot read them. Stripe explains them in its <a href="https://stripe.com/legal/cookies-policy" rel="noopener">cookie policy</a>.</p>
+  </section>
+
+  <section id="remove">
+   <h2>How to remove or refuse them</h2>
+   <ul>
+    <li><b>Log out</b> to remove your login session from this browser.</li>
+    <li><b>Remove everything:</b> in your browser’s settings, look for “site data” or “website data” and delete the data for <span class="mono">nikoducha.github.io</span>. You will be logged out; your progress stays saved in your account.</li>
+    <li><b>Refuse:</b> you can block site data for <span class="mono">nikoducha.github.io</span> in your browser’s settings. The site then cannot keep you logged in, so the courses will not open.</li>
+    <li><b>Private window:</b> everything is deleted when you close the window.</li>
+   </ul>
+   <p>More about your data: <a href="legal.html#privacy">Privacy policy</a>. Rules for using the site: <a href="legal.html#terms">Terms of use and sale</a>. Questions: <a href="contact.html">Contact</a>.</p>
+  </section>
+ </article>
+
+ <article lang="fr" data-lang="fr" hidden>
+  <header class="lhero">
+   <p class="eyebrow">Cookies et stockage</p>
+   <h1>Cookies et stockage dans votre navigateur</h1>
+   <p class="lead">Tout ce que ce site garde dans votre navigateur, pourquoi, pour combien de temps, et comment l’effacer. Dernière mise à jour : 30 novembre 2026.</p>
+   <nav class="toc" aria-label="Sur cette page">
+    <a href="#short-fr">En bref</a><a href="#items-fr">Ce que nous enregistrons</a><a href="#stripe-fr">Stripe</a><a href="#remove-fr">Effacer ou refuser</a>
+   </nav>
+  </header>
+
+  <section id="short-fr">
+   <h2>En bref</h2>
+   <ul class="short">
+    <li><b>Aucun cookie.</b> Ce site ne dépose aucun cookie.</li>
+    <li><b>Aucun traceur d’analyse ou de publicité.</b> Aucun service extérieur ne vous suit sur ce site.</li>
+    <li><b>Quelques éléments dans le stockage local de votre navigateur</b>, listés ci-dessous. Chacun est nécessaire au fonctionnement du site ou à mémoriser un choix que vous avez fait.</li>
+    <li><b>Les statistiques d’utilisation ne sont pas gardées dans votre navigateur.</b> Nous enregistrons dans notre propre base de données quels cours et quelles sections sont utilisés, liés à votre compte. La <a href="legal.html#privacy">politique de confidentialité</a> (section 2.2) l’explique, ainsi que la façon de vous y opposer.</li>
+   </ul>
+  </section>
+
+  <section id="items-fr">
+   <h2>Ce que nous enregistrons</h2>
+   <p>Le stockage local fonctionne comme un cookie, mais il n’est jamais envoyé seul à un serveur. Le site garde ces éléments pour <span class="mono">nikoducha.github.io</span> :</p>
+
+   <div class="item">
+    <h3><code>sb-okqghomenzzdoxkfogjz-auth-token</code></h3>
+    <dl class="facts">
+     <dt>À quoi il sert</dt><dd>Votre session de connexion, créée par Supabase, le service qui gère nos comptes. Sans elle, il faudrait vous reconnecter sur chaque page.</dd>
+     <dt>Ce qu’il contient</dt><dd>Un jeton de connexion et les données de votre compte : identifiant, adresse e-mail et prénom.</dd>
+     <dt>Durée</dt><dd>Jusqu’à ce que vous vous déconnectiez.</dd>
+    </dl>
+   </div>
+
+   <div class="item">
+    <h3><code>hec_lang</code></h3>
+    <dl class="facts">
+     <dt>À quoi il sert</dt><dd>La langue que vous avez choisie. Si vous n’en choisissez pas, le site suit la langue de votre navigateur et cet élément n’existe pas.</dd>
+     <dt>Ce qu’il contient</dt><dd><code>en</code> ou <code>fr</code>.</dd>
+     <dt>Durée</dt><dd>Jusqu’à ce que vous l’effaciez.</dd>
+    </dl>
+   </div>
+
+   <div class="item">
+    <h3><code>hec_theme</code></h3>
+    <dl class="facts">
+     <dt>À quoi il sert</dt><dd>Le thème clair ou sombre.</dd>
+     <dt>Ce qu’il contient</dt><dd><code>light</code> ou <code>dark</code>.</dd>
+     <dt>Durée</dt><dd>Jusqu’à ce que vous l’effaciez.</dd>
+    </dl>
+   </div>
+
+   <div class="item">
+    <h3><code>hec_uid</code></h3>
+    <dl class="facts">
+     <dt>À quoi il sert</dt><dd>Retient quel compte a ouvert un cours en dernier dans ce navigateur, pour que la progression de deux comptes ne se mélange jamais.</dd>
+     <dt>Ce qu’il contient</dt><dd>Un identifiant de compte (ni nom, ni adresse e-mail).</dd>
+     <dt>Durée</dt><dd>Jusqu’à ce que vous l’effaciez ou supprimiez votre compte.</dd>
+    </dl>
+   </div>
+
+   <div class="item">
+    <h3>Progression : un élément par cours ouvert</h3>
+    <dl class="facts">
+     <dt>À quoi il sert</dt><dd>Votre progression dans ce cours : sections marquées « Compris », exercices résolus, fiches, et résultats des mini-tests et des anciens examens. La même progression est enregistrée dans votre compte, pour que vous la retrouviez sur vos autres appareils.</dd>
+     <dt>Noms</dt><dd><ul class="keys">
+      <li><code>stat2.v1</code> Statistique I</li><li><code>math1.v1</code> Mathématiques I</li><li><code>eco1.v3</code> Économie I</li>
+      <li><code>fa2.v1</code> Comptabilité financière</li><li><code>mi.v1</code> Modèles informatiques I</li><li><code>mgmt2.v1</code> Management et éthique</li>
+      <li><code>math2.v1</code> Mathématiques II</li><li><code>statii.v1</code> Statistique II</li><li><code>prog.v1</code> Programmation</li>
+      <li><code>ob.v1</code> Comportement organisationnel</li><li><code>eco2.v1</code> Économie II</li><li><code>droit.v1</code> Droit de l’entreprise</li>
+     </ul></dd>
+     <dt>Durée</dt><dd>Jusqu’à ce que vous l’effaciez ou supprimiez votre compte.</dd>
+    </dl>
+   </div>
+
+   <p class="note">Quand un autre compte ouvre un cours dans ce navigateur, le site efface d’abord tous ces éléments sauf la session de connexion, pour charger la progression propre à ce compte. Quand vous supprimez votre compte, le site les efface tous sauf la langue et le thème.</p>
+  </section>
+
+  <section id="stripe-fr">
+   <h2>Les cookies de Stripe lors du paiement</h2>
+   <p>Quand vous cliquez sur Payer, vous quittez ce site pour la page de paiement de Stripe. Stripe y dépose ses propres cookies pour traiter le paiement et prévenir la fraude. Nous ne les contrôlons pas et ne pouvons pas les lire. Stripe les explique dans sa <a href="https://stripe.com/legal/cookies-policy" rel="noopener">politique relative aux cookies</a>.</p>
+  </section>
+
+  <section id="remove-fr">
+   <h2>Comment les effacer ou les refuser</h2>
+   <ul>
+    <li><b>Déconnectez-vous</b> pour retirer votre session de connexion de ce navigateur.</li>
+    <li><b>Tout effacer :</b> dans les réglages de votre navigateur, cherchez « données de site » ou « données de sites web » et supprimez celles de <span class="mono">nikoducha.github.io</span>. Vous serez déconnecté·e ; votre progression reste enregistrée dans votre compte.</li>
+    <li><b>Refuser :</b> vous pouvez bloquer les données de site pour <span class="mono">nikoducha.github.io</span> dans les réglages de votre navigateur. Le site ne peut alors plus vous garder connecté·e, et les cours ne s’ouvrent pas.</li>
+    <li><b>Fenêtre privée :</b> tout est effacé quand vous fermez la fenêtre.</li>
+   </ul>
+   <p>Plus d’informations sur vos données : <a href="legal.html#privacy">Politique de confidentialité</a>. Règles d’utilisation du site : <a href="legal.html#terms">Conditions d’utilisation et de vente</a>. Questions : <a href="contact.html">Contact</a>.</p>
+  </section>
+ </article>
+</main>
+
+<footer class="sitefoot">
+ <span data-i18n="l_foot">Independent study aid built from student notes · not official HEC material</span>
+ <nav aria-label="Legal"><a href="legal.html#notice" data-i18n="legal">Legal notice</a><a href="legal.html#privacy" data-i18n="privacy">Privacy</a><a href="legal.html#terms" data-i18n="terms">Terms</a><a href="cookies.html" data-i18n="cookies" aria-current="page">Cookies</a><a href="contact.html" data-i18n="contact">Contact</a></nav>
+</footer>
+
+<script src="i18n.js?v=20261130b"></script>
+<script>
+(function(){
+ var I=window.HEC_I18N,t=I.t;
+ function show(){
+  I.apply();
+  var l=I.lang==='fr'?'fr':'en';
+  document.querySelectorAll('article[data-lang]').forEach(function(a){a.hidden=a.getAttribute('data-lang')!==l});
+  document.documentElement.lang=l;
+  document.title=t('cookies_title');
+  /* the same anchors work in both languages: #items opens "items" in English and "items-fr" in French */
+  var h=(location.hash||'').slice(1).replace(/-fr$/,''),el=h&&document.getElementById(l==='fr'?h+'-fr':h);
+  if(el)el.scrollIntoView();
+ }
+ document.getElementById('langslot').appendChild(I.switcher());
+ window.HEC_ON_LANG=show;
+ show();
+ document.getElementById('themebtn').addEventListener('click',function(){
+  var r=document.documentElement,dark=r.getAttribute('data-theme')!=='dark';
+  r.setAttribute('data-theme',dark?'dark':'light');try{localStorage.setItem('hec_theme',dark?'dark':'light')}catch(e){}
+ });
+})();
+</script>
+</body>
+</html>
