@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Opening course</title>
+<meta name="description" content="Notes, step-by-step exercises and practice for an HEC Lausanne BSc1 course, on HEC BSc1 Study Hub. Log in to open the course.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nikoducha.github.io/hecwebsite/course.html">
+<meta property="og:title" content="A course on HEC BSc1 Study Hub">
+<meta property="og:description" content="Notes, step-by-step exercises and practice for an HEC Lausanne BSc1 course, on HEC BSc1 Study Hub. Log in to open the course.">
+<meta property="og:image" content="https://nikoducha.github.io/hecwebsite/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="HEC BSc1 Study Hub: every main BSc1 course, every step shown. A card shows a worked compound-interest example solved line by line.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{color-scheme:light;--bg:#f3efe2;--fg:#1d2a21;--fg2:#41503f;--acc:#2d6a43;--line:#d8d2bb;--card:#fbf9f1;--err:#a4262c}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b09;--fg:#f2efe0;--fg2:#c8c4aa;--acc:#f0c419;--line:#2e2c1c;--card:#171712;--err:#f0a0a4;color-scheme:dark}}
@@ -27,7 +39,7 @@ a{color:var(--acc);font-weight:700}
  <p id="msg" role="status" data-i18n="c_opening">Opening your course…</p>
  <a id="back" href="index.html" hidden data-i18n="c_back">Back to all courses</a>
 </div>
-<script src="i18n.js?v=20261124b"></script>
+<script src="i18n.js?v=20261130"></script>
 <script src="config.js"></script>
 <script src="track.js"></script>
 <script src="vendor/supabase.min.js"></script>
@@ -73,6 +85,10 @@ a{color:var(--acc);font-weight:700}
   var T=window.HEC_TRACK?window.HEC_TRACK(sb,served):function(){};
   T('course_open',{course:slug});
   document.open();document.write(html);document.close(); // replaces this page with the course
+  // The course replaced this page's <head>, so link the site icons again (unless the course brings its own).
+  (function(){var h=document.head;if(!h||h.querySelector('link[rel~="icon"]'))return;
+   [['icon','favicon.svg','image/svg+xml'],['apple-touch-icon','apple-touch-icon.png','']].forEach(function(a){
+    var l=document.createElement('link');l.rel=a[0];l.href=a[1];if(a[2])l.type=a[2];h.appendChild(l)})})();
   // Usage stats for the admin page: tab switches, sections marked "Got it", and one ping per active minute
   // (with the tab and section on screen). document.open() clears listeners, so they are added here.
   (function(){

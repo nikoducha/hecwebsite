@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Legal notice, privacy and terms · HEC BSc1 Study Hub</title>
 <meta name="description" content="Legal notice, privacy policy and terms of the HEC BSc1 Study Hub (HECprep).">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nikoducha.github.io/hecwebsite/legal.html">
+<meta property="og:title" content="Legal notice, privacy and terms · HEC BSc1 Study Hub">
+<meta property="og:description" content="Legal notice, privacy policy and terms of the HEC BSc1 Study Hub (HECprep).">
+<meta property="og:image" content="https://nikoducha.github.io/hecwebsite/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="HEC BSc1 Study Hub: every main BSc1 course, every step shown. A card shows a worked compound-interest example solved line by line.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="vendor/fonts.css">
 <style>
 :root{
@@ -77,6 +88,9 @@ td{color:var(--fg2)}
 .back:hover{text-decoration:underline}
 .brand{color:var(--fg);text-decoration:none}
 @media(max-width:560px){.facts{grid-template-columns:1fr}.facts dt{border-top:1px solid var(--line);padding-bottom:0}.facts dd{border-top:0;padding-top:2px}.facts dt:first-of-type{border-top:0}.legal{padding-top:22px}}
+.sitefoot{max-width:780px;margin:0 auto;padding:18px 0 28px;border-top:1px solid var(--line);font-size:13.5px;color:var(--fg3)}
+.sitefoot nav{display:flex;flex-wrap:wrap;gap:6px 16px}
+.sitefoot a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 @media print{.top,.toc{display:none}.legal section{break-inside:auto}body{background:#fff;color:#000}}
 </style>
 </head>
@@ -381,7 +395,11 @@ td{color:var(--fg2)}
 
 </main>
 
-<script src="i18n.js?v=20261124b"></script>
+<footer class="sitefoot">
+ <nav aria-label="Legal"><a href="cookies.html" data-i18n="cookies">Cookies</a><a href="contact.html" data-i18n="contact">Contact</a></nav>
+</footer>
+
+<script src="i18n.js?v=20261130"></script>
 <script>
 (function(){
  var I=window.HEC_I18N;
@@ -389,6 +407,7 @@ td{color:var(--fg2)}
  // The same anchors work in both languages: #terms opens "terms" in English and "terms-fr" in French.
  function target(){var h=(location.hash||'').slice(1).replace(/-fr$/,'');if(!h)return null;return document.getElementById(I.lang==='fr'?h+'-fr':h)}
  function show(){
+  I.apply(); // footer links
   var l=I.lang==='fr'?'fr':'en';
   document.querySelectorAll('article[data-lang]').forEach(function(a){a.hidden=a.getAttribute('data-lang')!==l});
   document.documentElement.lang=l;

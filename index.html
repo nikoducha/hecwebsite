@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HEC BSc1 Study Hub</title>
+<meta name="description" content="Notes, step-by-step exercises, flashcards and timed past papers for the main HEC Lausanne BSc1 courses. Unofficial, built from student notes.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nikoducha.github.io/hecwebsite/">
+<meta property="og:title" content="HEC BSc1 Study Hub">
+<meta property="og:description" content="Notes, step-by-step exercises, flashcards and timed past papers for the main HEC Lausanne BSc1 courses. Unofficial, built from student notes.">
+<meta property="og:image" content="https://nikoducha.github.io/hecwebsite/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="HEC BSc1 Study Hub: every main BSc1 course, every step shown. A card shows a worked compound-interest example solved line by line.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="vendor/fonts.css">
 <style>
 /* Layout: sign-in wall until a session exists; then the course grid, locked behind a monthly subscription (Apple Pay or card) until the account subscribes. */
@@ -414,7 +426,7 @@ a.course{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,bord
     <details class="rv"><summary data-i18n="l_q1">Is this official HEC material?</summary><p data-i18n="l_a1">No. Nothing here is official HEC material. The content is built from student notes and from publicly available questions and examples. The site is made by an HEC Lausanne student, isn't affiliated with HEC Lausanne or UNIL, and doesn't replace your lectures.</p></details>
     <details class="rv paidonly"><summary data-i18n="l_q2">How much does it cost?</summary><p id="faqprice"></p></details>
     <details class="rv"><summary data-i18n="l_q3">Which languages are available?</summary><p data-i18n="l_a3">The site works in English and French. Courses are written in English first, and French versions are added course by course.</p></details>
-    <details class="rv"><summary data-i18n="l_q4">Does it work on my phone?</summary><p data-i18n="l_a4">Yes. Log in from any phone, tablet or computer. Progress bars are saved separately on each device.</p></details>
+    <details class="rv"><summary data-i18n="l_q4">Does it work on my phone?</summary><p data-i18n="l_a4">Yes. Log in from any phone, tablet or computer. Your progress is saved to your account, so it follows you to every device.</p></details>
    </div>
   </section>
 
@@ -427,7 +439,7 @@ a.course{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,bord
   <footer class="lfoot">
    <span>© 2026 HEC BSc1 Study Hub</span>
    <span data-i18n="l_foot">Independent study aid built from student notes · not official HEC material</span>
-   <nav aria-label="Legal"><a href="legal.html#notice" data-i18n="legal">Legal notice</a><a href="legal.html#privacy" data-i18n="privacy">Privacy</a><a href="legal.html#terms" data-i18n="terms">Terms</a></nav>
+   <nav aria-label="Legal"><a href="legal.html#notice" data-i18n="legal">Legal notice</a><a href="legal.html#privacy" data-i18n="privacy">Privacy</a><a href="legal.html#terms" data-i18n="terms">Terms</a><a href="cookies.html" data-i18n="cookies">Cookies</a><a href="contact.html" data-i18n="contact">Contact</a></nav>
   </footer>
  </div>
 
@@ -466,7 +478,7 @@ a.course{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,bord
 
   <p class="eyebrow" data-i18n="courses">Courses</p>
   <div class="grid" id="grid"></div>
-  <p class="note" id="gridnote" data-i18n="gridnote">Progress bars show the sections you marked “Got it” on this device.</p>
+  <p class="note" id="gridnote" data-i18n="gridnote">Progress bars count the sections you marked “Got it”. Your progress is saved to your account: on another device, a course’s bar updates once you open that course there.</p>
 
   <section class="acct" aria-labelledby="acct-h">
    <h2 id="acct-h" data-i18n="acct_h">Your account</h2>
@@ -481,12 +493,12 @@ a.course{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,bord
 
   <footer class="sitefoot">
    <span data-i18n="l_foot">Independent study aid built from student notes · not official HEC material</span>
-   <nav aria-label="Legal"><a href="legal.html#notice" data-i18n="legal">Legal notice</a><a href="legal.html#privacy" data-i18n="privacy">Privacy</a><a href="legal.html#terms" data-i18n="terms">Terms</a></nav>
+   <nav aria-label="Legal"><a href="legal.html#notice" data-i18n="legal">Legal notice</a><a href="legal.html#privacy" data-i18n="privacy">Privacy</a><a href="legal.html#terms" data-i18n="terms">Terms</a><a href="cookies.html" data-i18n="cookies">Cookies</a><a href="contact.html" data-i18n="contact">Contact</a></nav>
   </footer>
  </section>
 </main>
 
-<script src="i18n.js?v=20261124b"></script>
+<script src="i18n.js?v=20261130"></script>
 <script src="config.js"></script>
 <script src="track.js"></script>
 <script src="vendor/supabase.min.js"></script>
