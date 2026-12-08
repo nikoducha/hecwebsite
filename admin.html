@@ -126,6 +126,28 @@ tbody tr:hover{background:var(--bg2)}
 .inbox .ma{display:flex;flex-wrap:wrap;gap:8px}
 .inbox a{color:var(--acc)}
 a.ctl{text-decoration:none;color:inherit}
+/* Donations (notes shared by students, share.html) */
+.don{list-style:none;margin:0;padding:0}
+.don>li{display:flex;flex-direction:column;gap:10px;padding:16px 2px;border-bottom:1px solid var(--line)}
+.don>li:last-child{border-bottom:0}
+.don .mh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:14.5px}
+.don .mh time{margin-left:auto;color:var(--fg3);font-size:13px;white-space:nowrap}
+.don h3{font:700 18px/1.3 var(--serif,inherit);margin:0}
+.don .mc{font-size:14px;color:var(--fg2)}
+.don .mb{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.55}
+.don .files{display:flex;flex-wrap:wrap;gap:10px}
+.don .file{display:flex;flex-direction:column;gap:6px;width:180px;max-width:100%;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);font-size:13px}
+.don .file img{width:100%;height:120px;object-fit:cover;border-radius:6px;background:var(--bg2)}
+.don .file .pdf{display:grid;place-items:center;height:120px;border-radius:6px;background:var(--bg2);font-weight:700;color:var(--fg2)}
+.don a{color:var(--acc)}
+.don .file a{color:var(--acc);font-weight:700;overflow-wrap:anywhere}
+.don .txt{width:100%;max-height:260px;overflow:auto;white-space:pre-wrap;font:13.5px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+.don .act{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.don textarea{flex:1 1 280px;min-height:60px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:10px;padding:8px 10px;font:inherit;font-size:14.5px}
+.don .res{font-size:14px;font-weight:600;color:var(--fg2);flex-basis:100%;margin:0}
+.don .res.err{color:var(--err)}
+.pill.ok{background:var(--accbg,#e1ecd8);color:var(--acc)}
+.pill.no{background:var(--errbg);color:var(--err)}
 </style>
 </head>
 <body>
@@ -146,7 +168,16 @@ a.ctl{text-decoration:none;color:inherit}
   <div class="ptabs" role="tablist" aria-label="Admin sections">
    <button type="button" role="tab" id="tab-stats" aria-selected="true" aria-controls="p-stats">Statistics</button>
    <button type="button" role="tab" id="tab-inbox" aria-selected="false" aria-controls="p-inbox" tabindex="-1">Inbox <span class="badge" id="inboxcount" hidden></span></button>
+   <button type="button" role="tab" id="tab-donations" aria-selected="false" aria-controls="p-donations" tabindex="-1">Donations <span class="badge" id="doncount" hidden></span></button>
   </div>
+
+  <section class="card" id="p-donations" role="tabpanel" aria-labelledby="tab-donations" hidden>
+   <header><h2>Donations</h2><span class="sub">notes shared by students on share.html, newest first. Accept adds 30 days of access (once) and, if they opted in, their first name to the course credits.</span>
+    <div class="seg" id="donfilter" role="group" aria-label="Show donations"><button type="button" data-f="pending" aria-pressed="true">Pending</button><button type="button" data-f="accepted" aria-pressed="false">Accepted</button><button type="button" data-f="rejected" aria-pressed="false">Rejected</button><button type="button" data-f="all" aria-pressed="false">All</button></div>
+   </header>
+   <div class="err" id="donerr" hidden></div>
+   <ul class="don" id="don" aria-live="polite"></ul>
+  </section>
 
   <section class="card" id="p-inbox" role="tabpanel" aria-labelledby="tab-inbox" hidden>
    <header><h2>Inbox</h2><span class="sub">messages from the contact page, newest first</span>
@@ -466,20 +497,77 @@ $('inbox').addEventListener('click',async function(e){
  var first=$('inbox').querySelector('button[data-id]');if(first)first.focus();else $('tab-inbox').focus();
 });
 $('inboxfilter').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;ib.filter=b.getAttribute('data-f');$('inboxfilter').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});loadInbox()});
-function pick(which){
- var inbox=which==='inbox';
- $('tab-stats').setAttribute('aria-selected',String(!inbox));$('tab-inbox').setAttribute('aria-selected',String(inbox));
- $('tab-stats').tabIndex=inbox?-1:0;$('tab-inbox').tabIndex=inbox?0:-1;
- $('p-stats').hidden=inbox;$('p-inbox').hidden=!inbox;
- if(inbox){loadInbox();countNew()}else render();
- try{history.replaceState(null,'',inbox?'#inbox':location.pathname+location.search)}catch(e){}
+/* ---------- donations (donations table + private bucket "donations", filled by share.html) ---------- */
+var dn={filter:'pending',busy:false};
+function donErr(e){$('donerr').textContent=noTable(e)||/admin_donations/.test((e&&e.message)||'')?'The donations tables are not set up yet: run supabase/migrations/0009_donations.sql.':'Could not load the donations: '+((e&&e.message)||e);$('donerr').hidden=false}
+async function countDon(){
+ var r=await sb.from('donations').select('id',{count:'exact',head:true}).eq('status','pending');
+ var n=r.error?0:(r.count||0);$('doncount').textContent=String(n);$('doncount').hidden=!n;
 }
-$('tab-stats').addEventListener('click',function(){pick('stats')});
-$('tab-inbox').addEventListener('click',function(){pick('inbox')});
+function fileName(p){return String(p).split('/').pop().replace(/^[a-z0-9]+-[a-z0-9]+-/,'')}
+async function previews(li,paths){
+ var box=li.querySelector('.files');
+ for(var i=0;i<paths.length;i++){
+  var p=paths[i],ext=(/\.([a-z]+)$/i.exec(p)||[])[1]||'',x=await sb.storage.from('donations').createSignedUrl(p,3600);
+  var el=document.createElement('div');el.className='file';
+  if(x.error||!x.data){el.innerHTML='<span class="pdf">?</span><span>'+esc(fileName(p))+': could not open</span>';box.appendChild(el);continue}
+  var url=x.data.signedUrl;
+  if(/^(png|jpe?g)$/i.test(ext))el.innerHTML='<a href="'+esc(url)+'" target="_blank" rel="noopener"><img src="'+esc(url)+'" alt="'+esc(fileName(p))+'" loading="lazy"></a><a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(fileName(p))+'</a>';
+  else if(/^txt$/i.test(ext)){el.style.width='100%';el.innerHTML='<span>'+esc(fileName(p))+' · <a href="'+esc(url)+'" target="_blank" rel="noopener">open</a></span><pre class="txt">Loading…</pre>';
+   (function(pre,u){fetch(u).then(function(r){return r.text()}).then(function(tx){pre.textContent=tx.length>20000?tx.slice(0,20000)+'\n…':tx},function(){pre.textContent='Could not load the text.'})})(el.querySelector('pre'),url)}
+  else el.innerHTML='<a href="'+esc(url)+'" target="_blank" rel="noopener" class="pdf">PDF</a><a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(fileName(p))+'</a>';
+  box.appendChild(el);
+ }
+}
+async function loadDon(){
+ if(dn.busy)return;dn.busy=true;
+ try{
+  var r=await sb.rpc('admin_donations',{p_status:dn.filter==='all'?null:dn.filter});
+  if(r.error){donErr(r.error);$('don').innerHTML='';return}
+  $('donerr').hidden=true;
+  var rows=r.data||[];
+  if(!rows.length){$('don').innerHTML='<li class="empty">'+(dn.filter==='pending'?'No donations waiting.':'No donations here.')+'</li>';return}
+  $('don').innerHTML=rows.map(function(d){
+   var st=d.status==='accepted'?'<span class="pill ok">Accepted</span>':d.status==='rejected'?'<span class="pill no">Rejected</span>':'<span class="pill">Pending</span>';
+   var until=d.access_until?new Date(d.access_until):null;
+   return '<li data-id="'+d.id+'"><div class="mh">'+st+'<strong>'+esc(d.name||who(d))+'</strong><a href="mailto:'+esc(d.email)+'">'+esc(d.email)+'</a>'+(d.credit_name?'<span class="muted">· wants a credit</span>':'')+
+    '<time datetime="'+esc(d.created_at)+'" title="'+esc(new Date(d.created_at).toLocaleString('en-CH',{timeZone:'Europe/Zurich'}))+'">'+esc(ago(d.created_at))+'</time></div>'+
+    '<h3>'+esc(d.title)+'</h3><div class="mc"><strong>'+esc(cname(d.course))+'</strong>'+(d.chapter?' · '+esc(d.chapter):'')+' · access '+(until?'until '+esc(day(until)):'lifetime or none')+(d.access_added_at?' · 30 days added '+esc(day(d.access_added_at)):'')+'</div>'+
+    (d.message?'<p class="mb">'+esc(d.message)+'</p>':'')+'<div class="files"></div>'+
+    '<div class="act"><textarea aria-label="Note to the student (they see it under My contributions)" placeholder="Note to the student (optional; they see it)">'+esc(d.admin_note||'')+'</textarea>'+
+    '<button class="ctl" type="button" data-do="accepted"'+(d.status==='accepted'?' disabled':'')+'>Accept (+30 days)</button>'+
+    '<button class="ctl" type="button" data-do="rejected"'+(d.status!=='pending'?' disabled':'')+'>Reject</button>'+
+    '<p class="res" role="status"></p></div></li>';
+  }).join('');
+  [].forEach.call($('don').querySelectorAll('li[data-id]'),function(li){var d=rows.filter(function(x){return String(x.id)===li.getAttribute('data-id')})[0];if(d)previews(li,d.files||[])});
+ }catch(e){donErr(e)}
+ finally{dn.busy=false}
+}
+$('don').addEventListener('click',async function(e){
+ var b=e.target.closest('button[data-do]');if(!b)return;
+ var li=b.closest('li'),id=+li.getAttribute('data-id'),to=b.getAttribute('data-do'),res=li.querySelector('.res');
+ if(to==='accepted'&&b.getAttribute('data-armed')!=='1'){b.setAttribute('data-armed','1');b.textContent='Confirm: accept and add 30 days';res.className='res';res.textContent='Accepting cannot be undone: the 30 days are added once.';return}
+ li.querySelectorAll('button[data-do]').forEach(function(x){x.disabled=true});
+ var r=await sb.rpc('admin_decide_donation',{p_id:id,p_status:to,p_note:li.querySelector('textarea').value});
+ if(r.error){res.className='res err';res.textContent='Could not save: '+r.error.message;li.querySelectorAll('button[data-do]').forEach(function(x){x.disabled=false});return}
+ var o=r.data||{};
+ res.className='res';res.textContent=to==='rejected'?'Rejected.':o.access_added?'Accepted. Access now runs until '+day(o.access_until)+'.'+(o.credited?' Credited as '+o.credited+'.':''):o.lifetime?'Accepted. This account already has lifetime access, so no days were added.'+(o.credited?' Credited as '+o.credited+'.':''):'Accepted.';
+ countDon();
+ setTimeout(function(){loadDon().then(function(){var f=$('don').querySelector('button[data-do]:not([disabled])');if(f)f.focus();else $('tab-donations').focus()})},1600);
+});
+$('donfilter').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;dn.filter=b.getAttribute('data-f');$('donfilter').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});loadDon()});
+
+var PANES=['stats','inbox','donations'];
+function pick(which){
+ PANES.forEach(function(p){var on=p===which;$('tab-'+p).setAttribute('aria-selected',String(on));$('tab-'+p).tabIndex=on?0:-1;$('p-'+p).hidden=!on});
+ if(which==='inbox'){loadInbox();countNew()}else if(which==='donations'){loadDon();countDon()}else render();
+ try{history.replaceState(null,'',which==='stats'?location.pathname+location.search:'#'+which)}catch(e){}
+}
+PANES.forEach(function(p){$('tab-'+p).addEventListener('click',function(){pick(p)})});
 document.querySelector('.ptabs').addEventListener('keydown',function(e){
  if(['ArrowLeft','ArrowRight','Home','End'].indexOf(e.key)<0)return;
- e.preventDefault();var to=$('tab-stats').getAttribute('aria-selected')==='true'?'inbox':'stats';
- if(e.key==='Home')to='stats';if(e.key==='End')to='inbox';
+ e.preventDefault();var cur=PANES.filter(function(p){return $('tab-'+p).getAttribute('aria-selected')==='true'})[0],i=PANES.indexOf(cur);
+ var to=e.key==='Home'?PANES[0]:e.key==='End'?PANES[PANES.length-1]:PANES[(i+(e.key==='ArrowRight'?1:PANES.length-1))%PANES.length];
  pick(to);$('tab-'+to).focus();
 });
 
@@ -492,8 +580,9 @@ function gate(html){$('gate').innerHTML=html;$('gate').hidden=false;$('app').hid
  if(a.error||a.data!==true)return gate('<h1 style="font-size:26px">Admins only</h1><p>This account ('+esc(s.user.email)+') doesn’t have admin access.</p><p><a href="index.html">Back to the courses</a></p>');
  $('app').hidden=false;
  if(location.hash==='#inbox')pick('inbox');
- countNew();
- setInterval(function(){if(document.visibilityState!=='visible')return;countNew();if(!$('p-inbox').hidden)loadInbox()},60000);
+ if(location.hash==='#donations')pick('donations');
+ countNew();countDon();
+ setInterval(function(){if(document.visibilityState!=='visible')return;countNew();countDon();if(!$('p-inbox').hidden)loadInbox()},60000);
  await loadStats();
  pollFeed(true);
  setInterval(function(){if(document.visibilityState==='visible')pollFeed(false)},5000);

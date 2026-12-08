@@ -122,7 +122,7 @@ code,.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;fon
   <header class="lhero">
    <p class="eyebrow">Cookies and storage</p>
    <h1>Cookies and storage in your browser</h1>
-   <p class="lead">Everything this site keeps in your browser, why, for how long, and how to remove it. Last updated: 30 November 2026.</p>
+   <p class="lead">Everything this site keeps in your browser, why, for how long, and how to remove it. Last updated: 8 December 2026.</p>
    <nav class="toc" aria-label="On this page">
     <a href="#short">In short</a><a href="#items">What we store</a><a href="#stripe">Stripe</a><a href="#remove">Remove or refuse</a>
    </nav>
@@ -197,6 +197,33 @@ code,.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;fon
    </div>
 
    <div class="item">
+    <h3><code>hec_textsize</code> and <code>hec_readfont</code></h3>
+    <dl class="facts">
+     <dt>What it is for</dt><dd>The text size and the reading font you chose under “Text size and font”, on this device only.</dd>
+     <dt>What it holds</dt><dd><code>1</code>, <code>2</code> or <code>3</code> (text size), <code>0</code> or <code>1</code> (reading font).</dd>
+     <dt>How long it stays</dt><dd>Until you clear it.</dd>
+    </dl>
+   </div>
+
+   <div class="item">
+    <h3><code>hec_plan.&lt;account ID&gt;</code></h3>
+    <dl class="facts">
+     <dt>What it is for</dt><dd>Keeps today’s study plan on the course list the same all day, so ticking one section does not pull in the next one.</dd>
+     <dt>What it holds</dt><dd>Today’s date and the sections planned for today (course and section names only).</dd>
+     <dt>How long it stays</dt><dd>Replaced every day; until you clear it.</dd>
+    </dl>
+   </div>
+
+   <div class="item">
+    <h3><code>hec_exam_cfg</code></h3>
+    <dl class="facts">
+     <dt>What it is for</dt><dd>Remembers the courses, chapters, number of questions and timer you last chose in exam mode.</dd>
+     <dt>What it holds</dt><dd>Those choices (no answers, no score).</dd>
+     <dt>How long it stays</dt><dd>Until you clear it.</dd>
+    </dl>
+   </div>
+
+   <div class="item">
     <h3>Course progress: one item per course you open</h3>
     <dl class="facts">
      <dt>What it is for</dt><dd>A copy of your progress in that course: sections marked “Got it”, solved exercises, flashcards, and mini-test and past-paper results. Your progress is saved to your account; each time you open a course, the account’s copy is loaded here, so every device shows the same progress.</dd>
@@ -234,7 +261,7 @@ code,.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;fon
   <header class="lhero">
    <p class="eyebrow">Cookies et stockage</p>
    <h1>Cookies et stockage dans votre navigateur</h1>
-   <p class="lead">Tout ce que ce site garde dans votre navigateur, pourquoi, pour combien de temps, et comment l’effacer. Dernière mise à jour : 30 novembre 2026.</p>
+   <p class="lead">Tout ce que ce site garde dans votre navigateur, pourquoi, pour combien de temps, et comment l’effacer. Dernière mise à jour : 8 décembre 2026.</p>
    <nav class="toc" aria-label="Sur cette page">
     <a href="#short-fr">En bref</a><a href="#items-fr">Ce que nous enregistrons</a><a href="#stripe-fr">Stripe</a><a href="#remove-fr">Effacer ou refuser</a>
    </nav>
@@ -305,6 +332,33 @@ code,.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;fon
      <dt>À quoi il sert</dt><dd>Retient quel compte a ouvert un cours en dernier dans ce navigateur, pour que la progression de deux comptes ne se mélange jamais.</dd>
      <dt>Ce qu’il contient</dt><dd>Un identifiant de compte (ni nom, ni adresse e-mail).</dd>
      <dt>Durée</dt><dd>Jusqu’à ce que vous l’effaciez ou supprimiez votre compte.</dd>
+    </dl>
+   </div>
+
+   <div class="item">
+    <h3><code>hec_textsize</code> et <code>hec_readfont</code></h3>
+    <dl class="facts">
+     <dt>À quoi il sert</dt><dd>La taille du texte et la police de lecture choisies sous « Taille du texte et police », sur cet appareil seulement.</dd>
+     <dt>Ce qu’il contient</dt><dd><code>1</code>, <code>2</code> ou <code>3</code> (taille du texte), <code>0</code> ou <code>1</code> (police de lecture).</dd>
+     <dt>Durée</dt><dd>Jusqu’à ce que vous l’effaciez.</dd>
+    </dl>
+   </div>
+
+   <div class="item">
+    <h3><code>hec_plan.&lt;identifiant du compte&gt;</code></h3>
+    <dl class="facts">
+     <dt>À quoi il sert</dt><dd>Garde le plan d’étude du jour identique toute la journée sur la liste des cours, pour qu’en cochant une section la suivante n’apparaisse pas aussitôt.</dd>
+     <dt>Ce qu’il contient</dt><dd>La date du jour et les sections prévues aujourd’hui (noms de cours et de sections seulement).</dd>
+     <dt>Durée</dt><dd>Remplacé chaque jour ; jusqu’à ce que vous l’effaciez.</dd>
+    </dl>
+   </div>
+
+   <div class="item">
+    <h3><code>hec_exam_cfg</code></h3>
+    <dl class="facts">
+     <dt>À quoi il sert</dt><dd>Retient les cours, chapitres, nombre de questions et minuteur choisis la dernière fois en mode examen.</dd>
+     <dt>Ce qu’il contient</dt><dd>Ces choix (ni réponses, ni score).</dd>
+     <dt>Durée</dt><dd>Jusqu’à ce que vous l’effaciez.</dd>
     </dl>
    </div>
 

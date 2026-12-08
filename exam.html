@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head><script>(function(){var r=document.documentElement,t='light';try{t=localStorage.getItem('hec_theme')||'light'}catch(e){}r.setAttribute('data-theme',t==='dark'?'dark':'light')})()</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Exam mode · HEC BSc1 Study Hub</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="pages.css?v=20261208">
+<script src="display.js?v=20261208"></script>
+</head>
+<body>
+<div class="top"><div class="wrap">
+ <a class="brand" href="index.html"><i>H</i>HEC BSc1</a>
+ <div id="langslot"></div>
+ <a class="ghost" href="index.html" data-i18n="rv_back_short">← Courses</a>
+ <button class="themebtn" id="themebtn" type="button" data-i18n-label="theme" aria-label="Toggle light / dark theme">◐</button>
+</div></div>
+
+<main class="page">
+ <p class="eyebrow" data-i18n="ex_eb">Practice under exam conditions</p>
+ <h1 data-i18n="ex_title">Exam mode</h1>
+ <p class="lead" data-i18n="ex_lead">Choose courses and chapters, how many questions and how long. Questions come at random from the mini tests and the exercises, mixed across chapters. At the end you see your score per chapter, and each wrong answer links to the section that explains it.</p>
+ <div id="exam"></div>
+</main>
+
+<footer class="sitefoot">
+ <span data-i18n="l_foot">Independent study aid built from student notes · not official HEC material</span>
+ <nav aria-label="Legal"><a href="legal.html#notice" data-i18n="legal">Legal notice</a><a href="legal.html#privacy" data-i18n="privacy">Privacy</a><a href="legal.html#terms" data-i18n="terms">Terms</a><a href="contact.html" data-i18n="contact">Contact</a></nav>
+</footer>
+
+<script src="i18n.js?v=20261208"></script>
+<script src="config.js?v=20261208"></script>
+<script src="vendor/supabase.min.js"></script>
+<script src="boot.js?v=20261208"></script>
+<script src="srs.js?v=20261208"></script>
+<script src="exam.js?v=20261208"></script>
+<script>
+(async function(){
+ 'use strict';
+ var I=window.HEC_I18N,root=document.getElementById('exam');
+ document.title=I.t('ex_title')+' · HEC BSc1 Study Hub';
+ window.HEC_ON_LANG=function(){location.reload()};
+ try{await window.HEC_BOOT}catch(e){root.innerHTML='<p class="msg" role="alert">'+HEC_SRS.esc(I.t('rv_fail'))+'</p>';return}
+ HEC_EXAM.mount(root);
+})();
+</script>
+</body>
+</html>
