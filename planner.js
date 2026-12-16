@@ -3,7 +3,8 @@
    - Exam dates per course (Supabase exam_dates), countdown chips on the course cards.
    - Today: the sections not yet marked "Got it", spread evenly over the days left before each exam, plus the
      due flashcards. Ticking a section marks it "Got it" in that course.
-   - Study streak (days in a row with at least one section or 10 cards) and a weekly goal (study days).
+   - Study streak (days in a row with at least 10 active study minutes: course pages, flashcard reviews, exam mode)
+     and a weekly goal (study days). The minutes come from the activity pings (migration 0010_study_minutes).
    - Display: text size (3 steps) and reading font, remembered on this device (display.js).
    window.HEC_PLANNER = { init(hub), render(), chips() }
    hub (from index.html): { sb, user(), courses, gotMap(course) -> {secId:1}, setGot(course, secId, on) -> Promise } */
@@ -22,7 +23,7 @@
     var since = S.addDays(today(), -400);
     var res = await Promise.all([
       sb.from('exam_dates').select('course,date').eq('user_id', u.id).then(function (r) { return r; }, function (e) { return { error: e }; }),
-      sb.from('study_days').select('day,sections,cards').eq('user_id', u.id).gte('day', since).order('day', { ascending: false }).then(function (r) { return r; }, function (e) { return { error: e }; }),
+      sb.from('study_days').select('day,sections,cards,minutes').eq('user_id', u.id).gte('day', since).order('day', { ascending: false }).then(function (r) { return r; }, function (e) { return { error: e }; }),
       sb.from('study_settings').select('weekly_goal').eq('user_id', u.id).maybeSingle().then(function (r) { return r; }, function (e) { return { error: e }; }),
       S.dueCounts().catch(function () { return null; }),
       S.loadMistakes(false).catch(function () { return null; }),
@@ -41,13 +42,14 @@
   }
 
   /* ---------- streak and weekly goal ---------- */
-  function qualifies(d) { return d && (d.sections >= 1 || d.cards >= 10); }
+  var DAY_MIN = 10; // active study minutes that make a study day (one ping per active minute)
+  function qualifies(d) { return !!d && (d.minutes || 0) >= DAY_MIN; }
   function byDay() { var m = {}; data.days.forEach(function (d) { m[d.day] = d; }); return m; }
   function streak() {
     var m = byDay(), day = today(), n = 0;
     if (!qualifies(m[day])) day = S.addDays(day, -1); // today still open: the streak lives on until midnight
     while (qualifies(m[day])) { n++; day = S.addDays(day, -1); }
-    return { n: n, todayDone: qualifies(m[today()]), today: m[today()] || { sections: 0, cards: 0 } };
+    return { n: n, todayDone: qualifies(m[today()]), today: m[today()] || { sections: 0, cards: 0, minutes: 0 } };
   }
   function weekDays() { // Monday to Sunday of this week
     var d = new Date(), dow = (d.getDay() + 6) % 7, mon = S.addDays(today(), -dow), out = [];
@@ -112,7 +114,7 @@
     var pct = Math.min(100, Math.round(100 * on / data.goal));
     $('st-streak-body').innerHTML =
       '<p class="st-big"><svg class="st-flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.6 2 3 0-3-.5-5.5 1-8.5z"/></svg><b>' + s.n + '</b> <span>' + esc(tn('st_days', s.n)) + '</span></p>' +
-      '<p class="st-dim">' + esc(s.todayDone ? t('st_today_ok') : t('st_today_need', Math.max(0, 10 - (s.today.cards || 0)))) + '</p>' +
+      '<p class="st-dim">' + esc(s.todayDone ? t('st_today_ok') : tn('st_today_need', Math.max(1, DAY_MIN - (s.today.minutes || 0)))) + '</p>' +
       '<ol class="st-week" aria-label="' + esc(t('st_week')) + '">' + dots + '</ol>' +
       '<div class="st-goal"><div class="st-gbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + data.goal + '" aria-valuenow="' + on + '" aria-label="' + esc(t('st_goal_lbl')) + '"><b style="width:' + pct + '%"></b></div>' +
       '<label><span>' + esc(t('st_goal', on, data.goal)) + '</span><select id="st-goal" aria-label="' + esc(t('st_goal_set')) + '">' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<option value="' + n + '"' + (n === data.goal ? ' selected' : '') + '>' + esc(tn('st_goal_opt', n)) + '</option>'; }).join('') + '</select></label></div>';
