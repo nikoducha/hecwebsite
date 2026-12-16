@@ -5,7 +5,7 @@
    2. Data: card_reviews (one row per reviewed card, and per "My mistakes" item) and mistakes, both in Supabase,
       so every device sees the same queue. The day is the student's own local date.
    3. In a course: "Got it / Review again" become Again / Hard / Good / Easy. Wrong answers in the mini test and
-      in typed exercises are saved to "My mistakes". "Got it" on a section counts for the study streak.
+      in typed exercises are saved to "My mistakes". "Got it" on a section is logged per day (study_days.sections); the streak itself counts active minutes.
       ?sec=<section id> opens that section.
    4. review.html: one mixed session across courses (due cards first, then due mistakes).
 
@@ -283,7 +283,7 @@
         var d = f.closest('details[data-id]'); if (d) addMistake(slug, 'e-' + String(d.getAttribute('data-id')).replace(/[^A-Za-z0-9_.:-]/g, '_').slice(0, 80));
       }, 0);
     }, true);
-    // a section marked "Got it" counts for the study streak
+    // a section marked "Got it" is logged per day (study_days.sections)
     D.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('.got[data-got]'); if (!b) return;
       setTimeout(function () { if (b.getAttribute('aria-pressed') === 'true') logStudy(1, 0); }, 0);
