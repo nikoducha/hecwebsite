@@ -37,14 +37,20 @@
 <script src="boot.js?v=20261208"></script>
 <script src="srs.js?v=20261208"></script>
 <script src="exam.js?v=20261208"></script>
+<script src="track.js?v=20261216"></script>
 <script>
 (async function(){
  'use strict';
  var I=window.HEC_I18N,root=document.getElementById('exam');
  document.title=I.t('ex_title')+' · HEC BSc1 Study Hub';
  window.HEC_ON_LANG=function(){location.reload()};
- try{await window.HEC_BOOT}catch(e){root.innerHTML='<p class="msg" role="alert">'+HEC_SRS.esc(I.t('rv_fail'))+'</p>';return}
+ var B;try{B=await window.HEC_BOOT}catch(e){root.innerHTML='<p class="msg" role="alert">'+HEC_SRS.esc(I.t('rv_fail'))+'</p>';return}
  HEC_EXAM.mount(root);
+
+ // one ping per active minute, as on the course pages: usage stats and the study streak (10 minutes make a study day)
+ if(window.HEC_TRACK&&B){var T=HEC_TRACK(B.sb,I.lang),last=Date.now();
+  ['keydown','scroll','pointermove','touchstart','click'].forEach(function(ev){addEventListener(ev,function(){last=Date.now()},{passive:true,capture:true})});
+  setInterval(function(){if(document.visibilityState==='visible'&&Date.now()-last<=180000)T('ping',{course:null,detail:'exam'})},60000)}
 })();
 </script>
 </body>
