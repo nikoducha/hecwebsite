@@ -37,6 +37,7 @@
 <script src="vendor/supabase.min.js"></script>
 <script src="boot.js?v=20261208"></script>
 <script src="srs.js?v=20261208"></script>
+<script src="track.js?v=20261216"></script>
 <script>
 (async function(){
  'use strict';
@@ -51,8 +52,13 @@
  }
  heads();
  window.HEC_ON_LANG=function(){I.apply();heads();location.reload()};
- try{await window.HEC_BOOT}catch(e){root.innerHTML='<p class="rv-err" role="alert">'+HEC_SRS.esc(t('rv_fail'))+'</p>';return}
+ var B;try{B=await window.HEC_BOOT}catch(e){root.innerHTML='<p class="rv-err" role="alert">'+HEC_SRS.esc(t('rv_fail'))+'</p>';return}
  HEC_SRS.session(root,{deck:deck,course:c});
+
+ // one ping per active minute, as on the course pages: usage stats and the study streak (10 minutes make a study day)
+ if(window.HEC_TRACK&&B){var T=HEC_TRACK(B.sb,I.lang),last=Date.now();
+  ['keydown','scroll','pointermove','touchstart','click'].forEach(function(ev){addEventListener(ev,function(){last=Date.now()},{passive:true,capture:true})});
+  setInterval(function(){if(document.visibilityState==='visible'&&Date.now()-last<=180000)T('ping',{course:c,detail:deck==='mistakes'?'mistakes':'review'})},60000)}
 })();
 </script>
 </body>
