@@ -31,7 +31,33 @@
   '.secfoot+.hec-report{margin-left:0}@media print{.hec-report{display:none}}'+
   '@media(prefers-reduced-motion:reduce){.top,.hec-navwrap,.navwrap{transition:none}}'+
   /* course menu always above the rest of the header */
-  '.top .cmenu{z-index:50}.cm-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}'+
+  '.top .cmenu{z-index:50}.cm-t{overflow:hidden;line-height:1.35;padding-bottom:2px;text-overflow:ellipsis;white-space:nowrap;min-width:0}'+
+  /* 22 Dec 2026: the header never overlaps. One row when everything fits; otherwise the tabs move to their own row (class hec-two, set by fit()) */
+  '.top .homelink,.top .cmenu,.top .ov-prog,.top .themebtn,.top #hec-lang{flex:none}'+
+  '.top .cm-btn{margin:0;padding:5px 10px 5px 5px}'+
+  '.top .cmenu{max-width:none!important}'+
+  '.top .tabs{position:relative;overscroll-behavior-x:contain}'+
+  '.hec-more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}'+
+  '.hec-more-l{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 44px),transparent)}'+
+  '.hec-more-l.hec-more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}'+
+  '@media(min-width:701px){'+
+   'html.hec-two .top .wrap{flex-wrap:wrap;row-gap:8px}'+
+   'html.hec-two .top .cmenu{margin-right:auto}'+
+   'html.hec-two .top .tabs{order:9;flex:1 0 100%}'+
+  '}'+
+  /* course menu: one block per semester */
+  '.cm-pop .cm-sems{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px}'+
+  '.cm-pop.cm-2{width:560px}'+
+  '.cm-sem{display:flex;flex-direction:column;gap:2px;min-width:0;padding:4px}'+
+  '.cm-sem+.cm-sem{border-left:1px solid var(--line);padding-left:8px}'+
+  '.cm-pop .cm-sem small{display:block;font-size:12px;color:var(--acc2,var(--acc));padding:8px 10px 6px}'+
+  /* long rows of filters become one row that scrolls sideways on a phone */
+  '.pill{max-width:290px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+  '.pill[aria-pressed=true],.fc-filter button[aria-pressed=true]{color:var(--card)!important}'+
+  '.exh select,.fc-filter select,main select{max-width:100%}'+
+  /* figure labels are never cut at the edge of the drawing */
+  '.hecfig svg{overflow:visible}'+
+  'figure .fig svg text:is(.lb,.lb2,.lb3,.lb4){paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}'+
   /* phones: header in two compact rows, chapter bars slimmer, course menu fits the screen */
   '@media(max-width:700px){'+
    '.top{padding-top:8px!important;padding-bottom:8px!important}'+
@@ -49,6 +75,11 @@
    '.top .ov-prog{display:none!important}'+
    '.cm-pop{position:fixed!important;left:12px!important;right:12px!important;top:calc(env(safe-area-inset-top,0px) + var(--hec-toph) + 6px)!important;width:auto!important;max-width:none!important;max-height:calc(100vh - var(--hec-toph) - 30px);overflow-y:auto;overscroll-behavior:contain}'+
    '.cm-pop a{padding:11px 10px}'+
+   '.cm-pop.cm-2{width:auto!important}.cm-pop .cm-sems{grid-template-columns:minmax(0,1fr);gap:6px}'+
+   '.cm-sem+.cm-sem{border-left:0;border-top:1px solid var(--line);padding-left:4px;padding-top:8px}'+
+   '.cm-pop .cm-sem a{padding:9px 10px;min-height:44px}'+
+   '.hec-row{flex-wrap:nowrap!important;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-right:-16px;padding:4px 16px 6px 3px;margin-left:-3px}.hec-row::-webkit-scrollbar{display:none}'+
+   '.hec-row>*{flex:none}'+
    '.hec-navwrap,.navwrap{margin-bottom:12px;border-radius:12px}'+
    '.pagebar{padding:5px 6px!important;gap:2px!important;scrollbar-width:none}.pagebar::-webkit-scrollbar{display:none}'+
    '.pagebar a{padding:4px 10px 4px 4px!important;font-size:13.5px!important;gap:6px!important}'+
@@ -59,6 +90,35 @@
  D.head.appendChild(st);
  /* long course names get "…" instead of pushing the buttons off a phone screen */
  (function(b){if(!b)return;[].slice.call(b.childNodes).forEach(function(n){if(n.nodeType===3&&n.textContent.trim()){var s=D.createElement('span');s.className='cm-t';b.replaceChild(s,n);s.appendChild(n)}})})(D.getElementById('cm-btn'));
+
+ /* course menu: the courses are grouped under Semester 1 and Semester 2 */
+ (function(p){if(!p)return;var I=window.HEC_I18N,g=function(k,f){var x=I&&I.t?I.t(k):k;return x&&x!==k?x:f};
+  var S1=['statistics','mathematics','economics','financial-accounting','computer-models','management-ethics'];
+  var links=[].filter.call(p.querySelectorAll('a'),function(a){return !a.classList.contains('cm-home')});if(links.length<4)return;
+  var sm=p.querySelector('small');if(sm)sm.remove();
+  var box=D.createElement('div');box.className='cm-sems';
+  [['sem1','Semester 1',true],['sem2','Semester 2',false]].forEach(function(r){
+   var c=D.createElement('div'),h=D.createElement('small');c.className='cm-sem';c.setAttribute('role','group');h.id='hec-'+r[0];h.textContent=g(r[0],r[1]);c.setAttribute('aria-labelledby',h.id);c.appendChild(h);
+   links.forEach(function(a){var h2=a.getAttribute('href')||'',m=h2.match(/[?&]c=([a-z-]+)/)||h2.match(/([a-z-]+)(?:\.(?:fr|de|it))?\.html/);if((S1.indexOf(m&&m[1])>=0)===r[2])c.appendChild(a)});
+   if(c.children.length>1)box.appendChild(c)});
+  p.appendChild(box);p.classList.add('cm-2')})(D.getElementById('cm-pop'));
+
+ /* one row if it fits, two if not; soft fade where a row continues sideways */
+ var tabs=top&&top.querySelector('.tabs'),ROWS=[];
+ function edge(el){var m=el.scrollWidth-el.clientWidth;el.classList.toggle('hec-more-l',m>2&&el.scrollLeft>4);el.classList.toggle('hec-more-r',m>2&&el.scrollLeft<m-4)}
+ function watch(el){if(!el||el.__hecRow)return;el.__hecRow=1;ROWS.push(el);el.addEventListener('scroll',function(){edge(el)},{passive:true})}
+ function fit(){if(!tabs)return;R.classList.remove('hec-two');if(innerWidth>700&&tabs.scrollWidth>tabs.clientWidth+1)R.classList.add('hec-two');rows()}
+ function rows(){[].forEach.call(D.querySelectorAll('.exh,.fc-filter'),function(e){if(e.querySelectorAll('button').length>4){e.classList.add('hec-row');watch(e)}else e.classList.remove('hec-row')});ROWS.forEach(edge)}
+ function show(el,row,smooth){if(!el||!row||row.scrollWidth<=row.clientWidth)return;var a=el.getBoundingClientRect(),b=row.getBoundingClientRect(),x=row.scrollLeft+a.left-b.left-(b.width-a.width)/2;row.scrollTo({left:x,behavior:smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'auto'})}
+ watch(tabs);[].forEach.call(D.querySelectorAll('.pagebar,.partbar'),watch);
+ if(tabs)try{new MutationObserver(function(){show(tabs.querySelector('[aria-selected=true]'),tabs)}).observe(tabs,{subtree:true,attributes:true,attributeFilter:['aria-selected']})}catch(e){}
+ fit();addEventListener('resize',fit);
+ if(D.fonts&&D.fonts.ready)D.fonts.ready.then(fit);
+ [300,1200].forEach(function(ms){setTimeout(function(){fit();if(tabs)show(tabs.querySelector('[aria-selected=true]'),tabs)},ms)});
+ D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.tabs button,.exh button,.fc-filter button');if(!b)return;
+  var par=b.parentNode,i=[].indexOf.call(par.children,b),x=par.scrollLeft;
+  requestAnimationFrame(function(){rows();if(par.isConnected){var n=b.isConnected?b:par.children[i];par.scrollLeft=x;show(n,par,true)}else if(par.id){var q=D.getElementById(par.id);if(q){q.scrollLeft=x;show(q.children[i],q,true)}}})});
+
  /* sticky needs the window to be the scroller: some pages put overflow on body, which silently breaks it */
  try{if(getComputedStyle(D.body).overflowY!=='visible'||getComputedStyle(D.body).overflowX!=='visible'){
   R.style.setProperty('overflow-x','clip','important');D.body.style.setProperty('overflow','visible','important')}}catch(e){}
@@ -87,7 +147,7 @@
   n.topic=t;n.list=list;n.cur=-1;
   n.secs.innerHTML=list.map(function(a,i){var tt=title(a).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]});
    return '<a href="#'+a.id+'" data-i="'+i+'" title="'+tt+'"><b>'+(i+1)+'</b><span>'+tt+'</span></a>'}).join('');
-  n.secs.hidden=list.length<2;n.secs.scrollLeft=0;
+  n.secs.hidden=list.length<2;n.secs.scrollLeft=0;watch(n.secs);edge(n.secs);
   spy();
  }
  function spy(){
@@ -108,7 +168,7 @@
   });
  }
  var pending=0;
- function refresh(){if(pending)return;pending=requestAnimationFrame(function(){pending=0;navs.forEach(rebuild);reports()})}
+ function refresh(){if(pending)return;pending=requestAnimationFrame(function(){pending=0;navs.forEach(rebuild);reports();rows()})}
  navs.forEach(rebuild);
 
  /* "Report a mistake" next to every "Got it" button: opens the contact form in a new tab,
@@ -116,7 +176,10 @@
  var SLUG=(new URLSearchParams(location.search).get('c')||'').replace(/[^a-z-]/g,''),I18=window.HEC_I18N;
  function tr(k,f){var x=I18&&I18.t?I18.t(k):k;return x&&x!==k?x:f}
  var REPORT=tr('report_mistake','Report a mistake'),NEWTAB=tr('report_newtab','(opens in a new tab)');
- function reports(){
+ /* French headings never start a line with ":" "?" or "!" */
+ var FR=I18&&I18.lang==='fr';
+ function glue(){if(!FR)return;[].forEach.call(D.querySelectorAll('h1,h2,h3,h4,h5,summary b'),function(h){if(h.__g===h.textContent)return;var w=D.createTreeWalker(h,4),n;while(n=w.nextNode())if(/ [:;?!»]/.test(n.data))n.data=n.data.replace(/ (?=[:;?!»])/g,'\u00a0');h.__g=h.textContent})}
+ function reports(){glue();
   if(!SLUG)return;
   [].forEach.call(D.querySelectorAll('.got[data-got]'),function(b){
    /* the theme pins .secfoot to the top-right corner of the section: the link goes after it, at the end of the section */

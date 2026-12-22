@@ -8,6 +8,9 @@ window.HEC_CONFIG = {
   // true = paywall OFF (everyone signed in can open the courses). Set to false to charge again.
   FREE_ACCESS: true,
   PRICE_LABEL: 'CHF 2',
+  // Photo reading by AI (edge function check-answer). Turn on only after the secret ANTHROPIC_API_KEY is set
+  // in Supabase and the privacy policy says that photos are sent to Anthropic to be read.
+  AI_CHECK: false,
   // Date of the current Terms of use and Privacy policy (the "Last updated" date on legal.html).
   // When you change either text, set this to the new date (YYYY-MM-DD): every signed-in person
   // is then asked once, on the course list, to accept the new version before opening a course.
