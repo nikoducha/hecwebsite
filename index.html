@@ -572,7 +572,8 @@ dialog.terms .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
     <a class="ghost" href="review.html?deck=mistakes"><span data-i18n="mk_title">My mistakes</span></a>
     <details class="st-pop" id="st-dates"><summary class="ghost"><span data-i18n="xd_h">Exam dates</span></summary><div class="st-popbody" id="st-dates-body"></div></details>
     <details class="st-pop"><summary class="ghost"><span data-i18n="ds_h">Text size and font</span></summary><div class="st-popbody" id="st-display-body"></div></details>
-    <a class="ghost" href="share.html"><span data-i18n="sh_link">Share your notes</span></a>
+    <!-- "Share your notes" is hidden until migration 0009_donations.sql is applied (share.html cannot save without it).
+         To bring it back: <a class="ghost" href="share.html"><span data-i18n="sh_link">Share your notes</span></a> -->
    </div>
    <div class="msg" id="st-msg" role="alert" hidden></div>
   </section>
@@ -607,7 +608,7 @@ dialog.terms .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
  </section>
 </main>
 
-<script src="i18n.js?v=20261222c"></script>
+<script src="i18n.js?v=20261222d"></script>
 <script src="config.js?v=20261222"></script>
 <script src="notice.js?v=20261130c"></script>
 <script src="track.js"></script>
@@ -628,7 +629,7 @@ var COURSES=[
  {slug:'mathematics',pk:'progress-mathematics',name:'Mathematics I',glyph:'∫',key:'math1.v1',sections:122,blurb:'Financial mathematics, functions, derivatives and integrals, rebuilt one small step at a time.',tabs:['Notes','Exercises','Flashcards','Mini test','Past papers']},
  {slug:'economics',pk:'progress-economics',name:'Economics I',glyph:'μ',key:'eco1.v3',sections:83,blurb:'Consumer and producer theory, market equilibrium and taxes, with a figure wherever a picture helps.',tabs:['Notes','Exercises','Flashcards','Mini test','Past papers']},
  {slug:'financial-accounting',pk:'progress-accounting',name:'Financial Accounting',glyph:'Σ',key:'fa2.v1',sections:204,blurb:'40 chapters in 12 parts, 56 exercises with solutions, 200 flashcards, three mock exams and three past practice papers.',tabs:['Notes','Exercises','Exams','Study tools']},
- {slug:'computer-models',pk:'progress-computer-models',name:'Computer Models I',glyph:'≡',key:'mi.v1',sections:188,blurb:'Excel calculation models, relational databases, SQL, normalization, UML and data warehouses.',tabs:['Notes','SQL blueprints','Exercises','Past papers','SQL lab','Flashcards','Mini test']},
+ {slug:'computer-models',pk:'progress-computer-models',name:'Computer Models I',glyph:'≡',key:'mi.v1',sections:188,old:['T3-1','T4-1','T5-1','T7-1','T7-8','T7-9','T7-11','T8-1','T8-15','T8-16','T8-17','T9-1'],blurb:'Excel calculation models, relational databases, SQL, normalization, UML and data warehouses.',tabs:['Notes','SQL blueprints','Exercises','Past papers','SQL lab','Flashcards','Mini test']},
  {slug:'management-ethics',pk:'progress-management',name:'Management and Ethics',glyph:'M',key:'mgmt2.v1',sections:126,blurb:'Ethics and society, CSR and innovation, strategy, and the functions of the organization.',tabs:['Notes','Exercises','Flashcards','Mini test','Past papers']},
  {slug:'mathematics-two',pk:'progress-mathematics-two',name:'Mathematics II',glyph:'∂',key:'math2.v1',sections:34,blurb:'Matrices, linear systems, quadratic forms, eigenvalues, input-output, Taylor, free and constrained extrema, with 39 exercises and three past papers.',tabs:['Notes','Exercises','Flashcards','Mini test','Past papers']},
  {slug:'statistics-two',pk:'progress-statistics-two',name:'Statistics II',glyph:'β',key:'statii.v1',sections:30,blurb:'Simple and multiple regression, R², t and F tests, then causal analysis: randomisation, difference-in-differences and event studies, with 26 step-by-step exercises and the May 2024 mock exam.',tabs:['Notes','Exercises','Flashcards','Mini test','Past papers']},
@@ -651,13 +652,14 @@ var T=window.HEC_TRACK?window.HEC_TRACK(sb,I.lang):function(){};
 /* Progress bars: sections marked "Got it", read from the account (progress table) so every device shows the same.
    This browser's copy is used only while the account copy is loading or missing, or when this browser has
    changes the account has not received yet (hec_pending), and only if it belongs to this account (hec_uid). */
-function countGot(str){try{var s=JSON.parse(str||'{}');var g=(s&&s.got)||{};return Object.keys(g).filter(function(k){return g[k]}).length}catch(e){return 0}}
+/* old: ids of sections a course no longer has; their saved ticks stay in the account but do not count */
+function countGot(str,old){try{var s=JSON.parse(str||'{}');var g=(s&&s.got)||{};return Object.keys(g).filter(function(k){return g[k]&&(old||[]).indexOf(k)<0}).length}catch(e){return 0}}
 function got(c){
  var uid=state.user&&state.user.id,owner=null,local=null,pend={};
  try{owner=localStorage.getItem('hec_uid')}catch(e){}
  if(!owner||owner===uid){try{local=localStorage.getItem(c.key);pend=JSON.parse(localStorage.getItem('hec_pending')||'{}')||{}}catch(e){}}
- if(!pend[c.pk]&&state.prog&&typeof state.prog[c.pk]==='string')return countGot(state.prog[c.pk]);
- return countGot(local);
+ if(!pend[c.pk]&&state.prog&&typeof state.prog[c.pk]==='string')return countGot(state.prog[c.pk],c.old);
+ return countGot(local,c.old);
 }
 async function loadProgress(){
  if(!sb||!state.user)return;

@@ -195,6 +195,24 @@
   });
  }
  reports();
+
+ /* Header percentage = sections marked "Got it", the same number as the course card on the hub (index.html).
+    The course's own figure (notes and practice together) stays in the Tracker tab, under its own name. */
+ (function(){
+  var txt=D.getElementById('ovtxt'),bar=D.getElementById('ovbar'),box=txt&&txt.closest('.ov-prog'),sum=D.getElementById('tsum');
+  if(!txt||!bar)return;
+  function put(){
+   var all=D.querySelectorAll('.got[data-got]').length,on=D.querySelectorAll('.got[data-got][aria-pressed="true"]').length;if(!all)return;
+   var p=Math.min(100,Math.round(100*on/all))+'%';
+   if(txt.textContent!==p)txt.textContent=p;
+   if(bar.style.width!==p)bar.style.width=p;
+   var x=I18&&I18.t?I18.t('prog_secs',on,all):on+' / '+all;if(box&&box.title!==x)box.title=x;
+  }
+  function name(){var h=sum&&sum.querySelector('.card p'),x=tr('prog_all','Overall: notes and practice');if(h&&h.textContent!==x)h.textContent=x}
+  put();name();
+  try{new MutationObserver(put).observe(txt,{childList:true,characterData:true,subtree:true});
+   if(sum)new MutationObserver(name).observe(sum,{childList:true})}catch(e){}
+ })();
  try{new MutationObserver(refresh).observe(D.querySelector('main')||D.body,{subtree:true,attributes:true,attributeFilter:['class','hidden']})}catch(e){}
 
  /* show / hide */
