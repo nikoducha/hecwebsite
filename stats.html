@@ -3,17 +3,18 @@
 <head><script>(function(){var r=document.documentElement,t='light';try{t=localStorage.getItem('hec_theme')||'light'}catch(e){}r.setAttribute('data-theme',t==='dark'?'dark':'light')})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>My statistics · HEC BSc1 Study Hub</title>
+<title>My statistics · Heclaus</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="vendor/fonts.css">
-<link rel="stylesheet" href="pages.css?v=20261223c">
+<link rel="stylesheet" href="pages.css?v=20261223d">
 <script src="display.js?v=20261208"></script>
 </head>
 <body>
+<p class="unoff" data-i18n="unoff">Student notes, made by students. Not an official HEC Lausanne or UNIL site.</p>
 <div class="top"><div class="wrap">
- <a class="brand" href="index.html"><i>H</i>HEC BSc1</a>
+ <a class="brand" href="index.html"><i>H</i>Heclaus</a>
  <nav class="mainnav" aria-label="Main menu" data-i18n-label="nv_main"><a href="index.html" data-i18n="courses">Courses</a><a href="calendar.html" data-i18n="nv_cal">Calendar</a><a href="friends.html" data-i18n="nv_friends">Friends</a><a href="exam.html" data-i18n="ex_title">Exam mode</a><a href="stats.html" aria-current="page" data-i18n="nv_stats">Statistics</a></nav>
  <div id="langslot"></div>
  <button class="themebtn" id="themebtn" type="button" data-i18n-label="theme" aria-label="Toggle light / dark theme">◐</button>
@@ -27,11 +28,11 @@
 </main>
 
 <footer class="sitefoot">
- <span data-i18n="l_foot">Independent study aid built from student notes · not official HEC material</span>
+ <span data-i18n="l_foot">Student notes, made by students · not affiliated with HEC Lausanne or UNIL</span>
  <nav aria-label="Legal"><a href="legal.html#notice" data-i18n="legal">Legal notice</a><a href="legal.html#privacy" data-i18n="privacy">Privacy</a><a href="legal.html#terms" data-i18n="terms">Terms</a><a href="contact.html" data-i18n="contact">Contact</a></nav>
 </footer>
 
-<script src="i18n.js?v=20261223c"></script>
+<script src="i18n.js?v=20261223d"></script>
 <script src="config.js?v=20261223c"></script>
 <script src="vendor/supabase.min.js"></script>
 <script src="boot.js?v=20261208"></script>
@@ -42,7 +43,7 @@
 (async function(){
  'use strict';
  var I=window.HEC_I18N,root=document.getElementById('stats');
- document.title=I.t('sx_title')+' · HEC BSc1 Study Hub';
+ document.title=I.t('sx_title')+' · Heclaus';
  window.HEC_ON_LANG=function(){location.reload()};
  var B;try{B=await window.HEC_BOOT}catch(e){root.innerHTML='<p class="msg" role="alert">'+HEC_SRS.esc(I.t('rv_fail'))+'</p>';return}
  HEC_STATS.mount(root,B.sb,B.user);

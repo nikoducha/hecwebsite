@@ -3,16 +3,16 @@
 <head><script>(function(){var r=document.documentElement,t='light';try{t=localStorage.getItem('hec_theme')||'light'}catch(e){}r.setAttribute('data-theme',t==='dark'?'dark':'light')})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Cookies and storage · HEC BSc1 Study Hub</title>
-<meta name="description" content="What HEC BSc1 Study Hub keeps in your browser: no cookies, no trackers, only your login, language, theme and course progress. How to remove it.">
+<title>Cookies and storage · Heclaus</title>
+<meta name="description" content="What Heclaus keeps in your browser: no cookies, no trackers, only your login, language, theme and course progress. How to remove it.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nikoducha.github.io/hecwebsite/cookies.html">
-<meta property="og:title" content="Cookies and storage · HEC BSc1 Study Hub">
-<meta property="og:description" content="What HEC BSc1 Study Hub keeps in your browser: no cookies, no trackers, only your login, language, theme and course progress. How to remove it.">
+<meta property="og:title" content="Cookies and storage · Heclaus">
+<meta property="og:description" content="What Heclaus keeps in your browser: no cookies, no trackers, only your login, language, theme and course progress. How to remove it.">
 <meta property="og:image" content="https://nikoducha.github.io/hecwebsite/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="HEC BSc1 Study Hub: every main BSc1 course, every step shown. A card shows a worked compound-interest example solved line by line.">
+<meta property="og:image:alt" content="Heclaus, unofficial student notes: every main BSc1 course, every step shown. A card shows a worked compound-interest example solved line by line.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -45,6 +45,8 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .wrap{max-width:1180px;margin:0 auto}
+/* always the first line of the page */
+.unoff{margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:8px max(16px,env(safe-area-inset-left,0px));background:var(--accbg);color:var(--fg);font:600 14.5px/1.35 var(--sans);text-align:center}
 .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-left,0px))}
 .top .wrap{display:flex;align-items:center;gap:12px}
 .brand{font:700 20px/1 var(--serif);letter-spacing:-.01em;display:flex;align-items:center;gap:10px;margin-right:auto}
@@ -109,8 +111,9 @@ code,.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;fon
 </style>
 </head>
 <body>
+<p class="unoff" data-i18n="unoff">Student notes, made by students. Not an official HEC Lausanne or UNIL site.</p>
 <div class="top"><div class="wrap">
- <a class="brand" href="index.html"><i>H</i>HEC BSc1</a>
+ <a class="brand" href="index.html"><i>H</i>Heclaus</a>
  <div id="langslot"></div>
  <button class="themebtn" id="themebtn" type="button" data-i18n-label="theme" aria-label="Toggle light / dark theme">◐</button>
 </div></div>
@@ -434,11 +437,11 @@ code,.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;fon
 </main>
 
 <footer class="sitefoot">
- <span data-i18n="l_foot">Independent study aid built from student notes · not official HEC material</span>
+ <span data-i18n="l_foot">Student notes, made by students · not affiliated with HEC Lausanne or UNIL</span>
  <nav aria-label="Legal"><a href="legal.html#notice" data-i18n="legal">Legal notice</a><a href="legal.html#privacy" data-i18n="privacy">Privacy</a><a href="legal.html#terms" data-i18n="terms">Terms</a><a href="cookies.html" data-i18n="cookies" aria-current="page">Cookies</a><a href="contact.html" data-i18n="contact">Contact</a></nav>
 </footer>
 
-<script src="i18n.js?v=20261130c"></script>
+<script src="i18n.js?v=20261223d"></script>
 <script>
 (function(){
  var I=window.HEC_I18N,t=I.t;

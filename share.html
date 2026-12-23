@@ -3,12 +3,12 @@
 <head><script>(function(){var r=document.documentElement,t='light';try{t=localStorage.getItem('hec_theme')||'light'}catch(e){}r.setAttribute('data-theme',t==='dark'?'dark':'light')})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Share your notes · HEC BSc1 Study Hub</title>
+<title>Share your notes · Heclaus</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="vendor/fonts.css">
-<link rel="stylesheet" href="pages.css?v=20261208">
+<link rel="stylesheet" href="pages.css?v=20261223d">
 <script src="display.js?v=20261208"></script>
 <style>
 .sh-form{display:flex;flex-direction:column;gap:16px}
@@ -44,8 +44,9 @@
 </style>
 </head>
 <body>
+<p class="unoff" data-i18n="unoff">Student notes, made by students. Not an official HEC Lausanne or UNIL site.</p>
 <div class="top"><div class="wrap">
- <a class="brand" href="index.html"><i>H</i>HEC BSc1</a>
+ <a class="brand" href="index.html"><i>H</i>Heclaus</a>
  <div id="langslot"></div>
  <a class="ghost" href="index.html" data-i18n="rv_back_short">← Courses</a>
  <button class="themebtn" id="themebtn" type="button" data-i18n-label="theme" aria-label="Toggle light / dark theme">◐</button>
@@ -85,7 +86,7 @@
 
   <div class="sh-checks">
    <label class="check" for="sh-own"><input type="checkbox" id="sh-own" required><span><span data-i18n="sh_own">These are my own notes, not copies of slides or books</span> <span class="sh-req" aria-hidden="true">*</span></span></label>
-   <label class="check" for="sh-lic"><input type="checkbox" id="sh-lic" required><span><span data-i18n="sh_lic">I give HECprep a non-exclusive licence to edit and publish this content; I can ask for removal</span> <span class="sh-req" aria-hidden="true">*</span> <a href="legal.html#contrib" target="_blank" rel="noopener" data-i18n="sh_lic_more">(the terms)</a></span></label>
+   <label class="check" for="sh-lic"><input type="checkbox" id="sh-lic" required><span><span data-i18n="sh_lic">I give Heclaus a non-exclusive licence to edit and publish this content; I can ask for removal</span> <span class="sh-req" aria-hidden="true">*</span> <a href="legal.html#contrib" target="_blank" rel="noopener" data-i18n="sh_lic_more">(the terms)</a></span></label>
    <label class="check" for="sh-credit"><input type="checkbox" id="sh-credit"><span id="sh-credit-l">Show my first name in the course credits</span></label>
   </div>
   <p class="hint" style="margin:0" data-i18n="sh_nomoney">We do not accept money donations.</p>
@@ -100,11 +101,11 @@
 </main>
 
 <footer class="sitefoot">
- <span data-i18n="l_foot">Independent study aid built from student notes · not official HEC material</span>
+ <span data-i18n="l_foot">Student notes, made by students · not affiliated with HEC Lausanne or UNIL</span>
  <nav aria-label="Legal"><a href="legal.html#notice" data-i18n="legal">Legal notice</a><a href="legal.html#privacy" data-i18n="privacy">Privacy</a><a href="legal.html#terms" data-i18n="terms">Terms</a><a href="contact.html" data-i18n="contact">Contact</a></nav>
 </footer>
 
-<script src="i18n.js?v=20261208"></script>
+<script src="i18n.js?v=20261223d"></script>
 <script src="config.js?v=20261208"></script>
 <script src="vendor/supabase.min.js"></script>
 <script src="boot.js?v=20261208"></script>
@@ -210,8 +211,8 @@ $('shform').addEventListener('submit',async function(e){
  btn.disabled=false;btn.textContent=t('sh_send');
 });
 
-window.HEC_ON_LANG=function(){I.apply();fillCourses();credit();drawFiles();if(user)mine();document.title=t('sh_title')+' · HEC BSc1 Study Hub'};
-document.title=t('sh_title')+' · HEC BSc1 Study Hub';
+window.HEC_ON_LANG=function(){I.apply();fillCourses();credit();drawFiles();if(user)mine();document.title=t('sh_title')+' · Heclaus'};
+document.title=t('sh_title')+' · Heclaus';
 fillCourses();credit();
 try{boot=await window.HEC_BOOT}catch(e){say(t('rv_fail'));return}
 user=boot.user;credit();

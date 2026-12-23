@@ -112,7 +112,7 @@
   }
   function ics(dates, items, outlines) {
     var stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, ''), base = location.origin + location.pathname.replace(/[^/]*$/, '');
-    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HECprep//Study plan//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:HECprep'];
+    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HECprep//Study plan//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Heclaus'];
     function ev(uid, day, sum, desc, alarm) {
       L.push('BEGIN:VEVENT', 'UID:' + uid + '@hecprep', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + day.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + S.addDays(day, 1).replace(/-/g, ''), 'SUMMARY:' + icsText(sum), 'DESCRIPTION:' + icsText(desc), 'TRANSP:TRANSPARENT');
       if (alarm) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsText(sum), 'TRIGGER:' + alarm, 'END:VALARM');
@@ -125,7 +125,7 @@
   }
   function download(text) {
     var a = D.createElement('a'), u = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' }));
-    a.href = u; a.download = 'hecprep-calendar.ics'; D.body.appendChild(a); a.click(); a.remove();
+    a.href = u; a.download = 'heclaus-calendar.ics'; D.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
   }
   window.HEC_PLAN = { load: load, add: add, update: update, remove: remove, link: link, title: title, kindLabel: kindLabel, fmt: fmt, today: todayPlan, ahead: ahead, EST: EST, ics: ics, download: download };

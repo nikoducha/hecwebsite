@@ -9,6 +9,7 @@
  var st=D.createElement('style');
  st.textContent=
   ':root{--hec-toph:58px}'+
+  '.top .hec-unoff{margin:0 0 6px;color:var(--fg);font:600 13.5px/1.3 var(--sans,system-ui,sans-serif);text-align:center}'+
   '.top{transition:transform .28s ease}'+
   '.hec-navwrap,.navwrap{position:sticky!important;top:var(--hec-toph)!important;z-index:15;margin:0 0 18px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;transition:transform .28s ease}'+
   '.hec-navwrap{padding:0}.hec-navwrap>.pagebar{position:static;border:0;background:transparent;margin:0;border-radius:14px}'+
@@ -89,6 +90,9 @@
    '.hec-secs a{max-width:210px;font-size:12.5px;padding:3px 10px 3px 4px}.hec-secs a b{min-width:20px;height:20px}'+
   '}';
  D.head.appendChild(st);
+ /* student notes, not official: first line of the header, so it is on screen when a course opens */
+ if(top)(function(){var I=window.HEC_I18N,p=D.createElement('p');p.className='hec-unoff';
+  p.textContent=I&&I.t?I.t('unoff_s'):'Student notes, not official HEC material';top.insertBefore(p,top.firstChild)})();
  /* long course names get "…" instead of pushing the buttons off a phone screen */
  (function(b){if(!b)return;[].slice.call(b.childNodes).forEach(function(n){if(n.nodeType===3&&n.textContent.trim()){var s=D.createElement('span');s.className='cm-t';b.replaceChild(s,n);s.appendChild(n)}})})(D.getElementById('cm-btn'));
 

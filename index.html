@@ -3,16 +3,16 @@
 <head><script id="hec-th0">(function(){var r=document.documentElement,t='light';try{t=localStorage.getItem('hec_theme')||'light'}catch(e){}r.setAttribute('data-theme',t==='dark'?'dark':'light');try{new MutationObserver(function(){try{localStorage.setItem('hec_theme',r.getAttribute('data-theme')||'light')}catch(e){}}).observe(r,{attributes:true,attributeFilter:['data-theme']})}catch(e){}})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>HEC BSc1 Study Hub</title>
-<meta name="description" content="Notes, step-by-step exercises, flashcards and timed past papers for the main HEC Lausanne BSc1 courses. Unofficial, built from student notes.">
+<title>Heclaus · Student notes for the first year at HEC Lausanne</title>
+<meta name="description" content="Unofficial student notes: summaries, step-by-step exercises, flashcards and timed past papers for the first-year courses at HEC Lausanne. Made by students.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nikoducha.github.io/hecwebsite/">
-<meta property="og:title" content="HEC BSc1 Study Hub">
-<meta property="og:description" content="Notes, step-by-step exercises, flashcards and timed past papers for the main HEC Lausanne BSc1 courses. Unofficial, built from student notes.">
+<meta property="og:title" content="Heclaus · Student notes for the first year at HEC Lausanne">
+<meta property="og:description" content="Unofficial student notes: summaries, step-by-step exercises, flashcards and timed past papers for the first-year courses at HEC Lausanne. Made by students.">
 <meta property="og:image" content="https://nikoducha.github.io/hecwebsite/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="HEC BSc1 Study Hub: every main BSc1 course, every step shown. A card shows a worked compound-interest example solved line by line.">
+<meta property="og:image:alt" content="Heclaus, unofficial student notes: every main BSc1 course, every step shown. A card shows a worked compound-interest example solved line by line.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -47,6 +47,8 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .wrap{max-width:1180px;margin:0 auto}
+/* always the first line of the page */
+.unoff{margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:8px max(16px,env(safe-area-inset-left,0px));background:var(--accbg);color:var(--fg);font:600 14.5px/1.35 var(--sans);text-align:center}
 .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-left,0px))}
 .top .wrap{display:flex;align-items:center;gap:12px}
 .brand{font:700 20px/1 var(--serif);letter-spacing:-.01em;display:flex;align-items:center;gap:10px;margin-right:auto}
@@ -131,7 +133,7 @@ a.course{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,bord
 #langslot{margin-left:auto;display:flex;align-items:center}
 .brand,.ghost{white-space:nowrap}
 @media(max-width:560px){.top .wrap{gap:8px}.ghost{padding:6px 10px;font-size:14px}.themebtn{flex:none}}
-@media(max-width:430px){.brand{font-size:0;gap:0}.brand i{font-size:17px}}
+@media(max-width:430px){.brand:has(+.mainnav:not([hidden])){font-size:0;gap:0}.brand i{font-size:17px}}
 
 /* ---------- landing page (signed out) ---------- */
 .gate{display:flex;flex-direction:column;gap:clamp(64px,9vw,112px);padding-top:clamp(8px,3vw,28px)}
@@ -409,8 +411,9 @@ dialog.setup .xd-list{grid-template-columns:minmax(0,1fr)}
 </head>
 <body>
 
+<p class="unoff" data-i18n="unoff">Student notes, made by students. Not an official HEC Lausanne or UNIL site.</p>
 <div class="top"><div class="wrap">
- <div class="brand"><i>H</i>HEC BSc1</div>
+ <div class="brand"><i>H</i>Heclaus</div>
  <nav class="mainnav" id="mainnav" hidden aria-label="Main menu" data-i18n-label="nv_main"><a href="index.html" aria-current="page" data-i18n="courses">Courses</a><a href="calendar.html" data-i18n="nv_cal">Calendar</a><a href="friends.html" data-i18n="nv_friends">Friends</a><a href="exam.html" data-i18n="ex_title">Exam mode</a><a href="stats.html" data-i18n="nv_stats">Statistics</a></nav>
  <div id="langslot"></div>
  <div class="who" id="who" hidden><span id="whoname"></span><a class="ghost" id="adminlink" href="admin.html" hidden style="text-decoration:none;color:inherit">Admin</a><button class="ghost" id="signout" type="button" data-i18n="signout">Sign out</button></div>
@@ -423,9 +426,9 @@ dialog.setup .xd-list{grid-template-columns:minmax(0,1fr)}
 
   <section class="lhero" aria-labelledby="gate-h1">
    <div class="lcopy">
-    <p class="kicker rv"><span class="dot" aria-hidden="true"></span><span data-i18n="l_kicker">HEC Lausanne · Bachelor, first year</span></p>
+    <p class="kicker rv"><span class="dot" aria-hidden="true"></span><span data-i18n="l_kicker">Student notes · made by students, not by the school</span></p>
     <h1 id="gate-h1" class="rv"><span data-i18n="l_h1a">Your first year at HEC,</span> <em data-i18n="l_h1b">finally in order.</em></h1>
-    <p class="lead rv" data-i18n="l_lead">Clear notes, step-by-step exercises, flashcards and timed past papers for the main BSc1 courses. One account, every device.</p>
+    <p class="lead rv" data-i18n="l_lead">Clear student notes, step-by-step exercises, flashcards and timed past papers for the first-year courses at HEC Lausanne. One account, every device.</p>
     <div class="ctas rv">
      <button type="button" class="primary big" data-go="up"><span data-i18n="l_cta">Create your account</span> <span aria-hidden="true">→</span></button>
      <button type="button" class="ghost big" data-go="in" data-i18n="l_have">I already have an account</button>
@@ -575,8 +578,8 @@ dialog.setup .xd-list{grid-template-columns:minmax(0,1fr)}
   </section>
 
   <footer class="lfoot">
-   <span>© 2026 HEC BSc1 Study Hub</span>
-   <span data-i18n="l_foot">Independent study aid built from student notes · not official HEC material</span>
+   <span>© 2026 Heclaus</span>
+   <span data-i18n="l_foot">Student notes, made by students · not affiliated with HEC Lausanne or UNIL</span>
    <nav aria-label="Legal"><a href="legal.html#notice" data-i18n="legal">Legal notice</a><a href="legal.html#privacy" data-i18n="privacy">Privacy</a><a href="legal.html#terms" data-i18n="terms">Terms</a><a href="cookies.html" data-i18n="cookies">Cookies</a><a href="contact.html" data-i18n="contact">Contact</a></nav>
   </footer>
  </div>
@@ -584,7 +587,7 @@ dialog.setup .xd-list{grid-template-columns:minmax(0,1fr)}
  <!-- signed in -->
  <section id="hub" hidden>
   <div class="hero">
-   <h1 id="hello">HEC Lausanne, first year</h1>
+   <h1 id="hello">First-year student notes</h1>
    <p data-i18n="hub_p">Summaries of the main first-year courses in one place. Each one has notes, step-by-step exercises and a progress tracker; most add flashcards, mini tests and timed past papers.</p>
    <svg viewBox="0 0 200 200" aria-hidden="true"><path d="M30 60 L100 30 L170 60 L100 90 Z" stroke="#fff" stroke-width="7" fill="none" stroke-linejoin="round"/><path d="M60 75 V120 C60 140 140 140 140 120 V75 M170 60 V110" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/></svg>
   </div>
@@ -667,20 +670,20 @@ dialog.setup .xd-list{grid-template-columns:minmax(0,1fr)}
   </dialog>
 
   <footer class="sitefoot">
-   <span data-i18n="l_foot">Independent study aid built from student notes · not official HEC material</span>
+   <span data-i18n="l_foot">Student notes, made by students · not affiliated with HEC Lausanne or UNIL</span>
    <nav aria-label="Legal"><a href="legal.html#notice" data-i18n="legal">Legal notice</a><a href="legal.html#privacy" data-i18n="privacy">Privacy</a><a href="legal.html#terms" data-i18n="terms">Terms</a><a href="cookies.html" data-i18n="cookies">Cookies</a><a href="contact.html" data-i18n="contact">Contact</a></nav>
   </footer>
  </section>
 </main>
 
-<script src="i18n.js?v=20261223c"></script>
+<script src="i18n.js?v=20261223d"></script>
 <script src="config.js?v=20261223c"></script>
 <script src="notice.js?v=20261130c"></script>
 <script src="track.js"></script>
 <script src="vendor/supabase.min.js"></script>
 <script src="srs.js?v=20261208"></script>
 <script src="timer.js?v=20261223"></script>
-<script src="plan.js?v=20261223b"></script>
+<script src="plan.js?v=20261223d"></script>
 <script src="search.js?v=20261223"></script>
 <script src="planner.js?v=20261223c"></script>
 <script>
