@@ -45,6 +45,7 @@
     data.outlines = res[5] && res[5].courses || null;
     data.loaded = true; data.err = !!(res[0].error || res[1].error);
     render(); settleDone(); askSetup();
+    if (/[?&]setup=1/.test(location.search)) { try { history.replaceState(null, '', location.pathname); } catch (e) {} openSetup(); } // from the calendar page
   }
   // a planned section marked "Got it" inside its course is done in the plan too
   function gotIt(it) { return it.kind === 'section' && !!hub.gotMap(it.course)[it.ref]; }
@@ -70,59 +71,14 @@
   }
 
   /* ---------- the plan ---------- */
-  function sectionsLeft(course) {
-    var o = data.outlines && data.outlines[course]; if (!o) return null;
-    var got = hub.gotMap(course), out = [];
-    o.forEach(function (ch) { if (ch.beyond) return; ch.secs.forEach(function (s) { if (!got[s[0]]) out.push({ course: course, sec: s[0], title: s[1], ch: ch.id, chTitle: ch.title }); }); });
-    return out;
-  }
-  function planKey() { var u = hub.user(); return 'hec_plan.' + (u ? u.id : ''); }
-  var ALLDAYS = 127, EST = { 1: 15, 2: 10, 3: 6 }; // minutes planned for a section: weak, so-so and strong chapters
-  function setting() { var x = data.set || {}; return { days: x.study_days || ALLDAYS, minutes: x.minutes_day || 0, conf: x.confidence || {} }; }
-  function studyDay(day, mask) { var p = day.split('-'); return !!(mask & (1 << ((new Date(+p[0], +p[1] - 1, +p[2]).getDay() + 6) % 7))); }
-  function studyDaysLeft(day, exam, mask) { var n = 0, d = day; while (d < exam) { if (studyDay(d, mask)) n++; d = S.addDays(d, 1); } return n; }
-  function confOf(course, ch) { var v = +setting().conf[course + '|' + ch]; return v === 1 || v === 3 ? v : 2; }
-  function planSig() { var x = setting(); return Object.keys(data.dates).sort().map(function (c) { return c + '=' + data.dates[c]; }).join(',') + ';' + x.days + ';' + x.minutes + ';' + JSON.stringify(x.conf); }
-  // Today's sections are fixed once a day (so ticking one does not pull in the next); a new exam date or setting re-spreads them.
-  function plan() {
-    var day = today(), sig = planSig(), saved = null, x = setting();
-    try { saved = JSON.parse(localStorage.getItem(planKey()) || 'null'); } catch (e) {}
-    if (saved && saved.day === day && saved.sig === sig && saved.v === 3) return saved;
-    var items = [], info = {}, list = [], rest = !studyDay(day, x.days), need = 0;
-    var booked = {}; data.items.forEach(function (it) { if (it.kind === 'section' && !it.done) booked[it.course + '|' + it.ref] = 1; }); // already on a day of your plan
-    hub.courses.forEach(function (c) {
-      var d = data.dates[c.slug]; if (!d) return;
-      var left = S.daysBetween(day, d); if (left < 1) { info[c.slug] = { left: left, quota: 0, remaining: 0 }; return; }
-      var secs = sectionsLeft(c.slug); if (!secs) return;
-      secs = secs.filter(function (s) { return !booked[s.course + '|' + s.sec]; });
-      secs.forEach(function (s, i) { s.cf = confOf(s.course, s.ch); s.min = EST[s.cf]; s.i = i; });
-      secs.sort(function (a, b) { return a.cf - b.cf || a.i - b.i; }); // weak chapters first
-      var n = studyDaysLeft(day, d, x.days) || left, total = secs.reduce(function (a, s) { return a + s.min; }, 0);
-      list.push({ slug: c.slug, secs: secs, n: n, per: total / n, used: 0, out: [] });
-      info[c.slug] = { left: n, quota: 0, remaining: secs.length }; need += total / n;
-    });
-    if (!rest) {
-      if (!x.minutes) list.forEach(function (l) { l.out = l.secs.slice(0, Math.ceil(l.secs.length / l.n)); }); // no time limit set: even spread
-      else { // share the minutes of the day between the courses, the most urgent first
-        var aim = Math.min(x.minutes, Math.ceil(need)), sum = 0, k = need ? aim / need : 0, go = true;
-        while (go && sum < aim) {
-          var best = null;
-          list.forEach(function (l) { if (l.out.length >= l.secs.length) return; var gap = l.per * k - l.used; if (!best || gap > best.gap) best = { l: l, gap: gap }; });
-          if (!best) break;
-          var s = best.l.secs[best.l.out.length];
-          if (sum && sum + s.min > x.minutes) { go = false; break; }
-          best.l.out.push(s); best.l.used += s.min; sum += s.min;
-        }
-      }
-      list.forEach(function (l) { info[l.slug].quota = l.out.length; l.out.forEach(function (s) { items.push({ course: s.course, sec: s.sec, title: s.title, ch: s.ch, chTitle: s.chTitle, min: s.min }); }); });
-    }
-    var p = { v: 3, day: day, sig: sig, items: items, info: info, rest: rest, need: Math.ceil(need), cap: x.minutes };
-    try { localStorage.setItem(planKey(), JSON.stringify(p)); } catch (e) {}
-    return p;
-  }
+  var EST = P.EST;
+  function setting() { var x = data.set || {}; return { days: x.study_days || 127, minutes: x.minutes_day || 0, conf: x.confidence || {} }; }
+  // the rule itself is in plan.js, shared with the calendar page
+  function plan() { return P.today({ user: hub.user().id, dates: data.dates, set: data.set, items: data.items, outlines: data.outlines, courses: hub.courses.map(function (c) { return c.slug; }), gotMap: hub.gotMap }); }
 
   /* ---------- drawing ---------- */
-  function courseName(slug) { return t('n:' + slug); }
+  function courseName(slug) { return slug ? t('n:' + slug) : t('cl_personal'); }
+  function openLink(it, ti) { var l = P.link(it); return l ? '<a class="pl-open" href="' + esc(l) + '" aria-label="' + esc(t('pl_open', ti)) + '">' + esc(t('pl_go')) + '</a>' : ''; }
   function render() {
     var box = $('study'); if (!box || !hub || !hub.user()) return;
     if (!data.loaded) { box.querySelector('.st-due .st-body').innerHTML = '<p class="st-dim">' + esc(t('rv_loading')) + '</p>'; return; }
@@ -176,7 +132,7 @@
     var timer = function (title) { return window.HEC_TIMER ? '<button type="button" class="pl-tm" data-tm="' + esc(title) + '" aria-label="' + esc(t('ft_start_for', title)) + '" title="' + esc(t('ft_start_for', title)) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2h5"/></svg></button>' : ''; };
     var mineRows = mine.map(function (it) {
       var done = it.done || gotIt(it), id = 'my-' + it.id, ti = P.title(it, data.outlines), kl = P.kindLabel(it);
-      return '<li class="pl-mine' + (done ? ' done' : '') + '"><input type="checkbox" id="' + id + '" data-my="' + it.id + '"' + (done ? ' checked' : '') + '><label for="' + id + '" class="pl-t">' + esc(ti) + '<small>' + esc(courseName(it.course)) + (kl ? ' · ' + esc(kl) : '') + ' · ' + esc(it.day < day ? t('pl_from', P.fmt(it.day)) : t('pl_added')) + '</small></label>' + timer(ti) + '<a class="pl-open" href="' + esc(P.link(it)) + '" aria-label="' + esc(t('pl_open', ti)) + '">' + esc(t('pl_go')) + '</a><button type="button" class="pl-rm" data-rm="' + it.id + '" aria-label="' + esc(t('pl_rm', ti)) + '" title="' + esc(t('ap_remove')) + '">×</button></li>';
+      return '<li class="pl-mine' + (done ? ' done' : '') + '"><input type="checkbox" id="' + id + '" data-my="' + it.id + '"' + (done ? ' checked' : '') + '><label for="' + id + '" class="pl-t">' + esc(ti) + '<small>' + esc(courseName(it.course)) + (kl ? ' · ' + esc(kl) : '') + ' · ' + esc(it.day < day ? t('pl_from', P.fmt(it.day)) : t('pl_added')) + '</small></label>' + timer(ti) + openLink(it, ti) + '<button type="button" class="pl-rm" data-rm="' + it.id + '" aria-label="' + esc(t('pl_rm', ti)) + '" title="' + esc(t('ap_remove')) + '">×</button></li>';
     });
     var auto = p.items.filter(function (s) { return !data.items.some(function (it) { return it.kind === 'section' && it.course === s.course && it.ref === s.sec; }); });
     var secRows = auto.map(function (s, i) {
@@ -191,7 +147,7 @@
     if (!data.itemsOk) h += '<p class="st-dim">' + esc(t('pl_itemsfail')) + '</p>';
     if (later.length) h += '<details class="pl-later"' + (laterOpen ? ' open' : '') + '><summary>' + esc(tn('pl_later', later.length)) + '</summary><ul>' + later.map(function (it) {
       var ti = P.title(it, data.outlines), kl = P.kindLabel(it);
-      return '<li><a class="pl-t" href="' + esc(P.link(it)) + '">' + esc(ti) + '<small>' + esc(courseName(it.course)) + (kl ? ' · ' + esc(kl) : '') + '</small></a><input type="date" data-mv="' + it.id + '" value="' + it.day + '" min="' + day + '" max="2035-12-31" aria-label="' + esc(t('pl_mv', ti)) + '"><button type="button" class="pl-rm" data-rm="' + it.id + '" aria-label="' + esc(t('pl_rm', ti)) + '" title="' + esc(t('ap_remove')) + '">×</button></li>';
+      return '<li><a class="pl-t" href="' + esc(P.link(it) || 'calendar.html') + '">' + esc(ti) + '<small>' + esc(courseName(it.course)) + (kl ? ' · ' + esc(kl) : '') + '</small></a><input type="date" data-mv="' + it.id + '" value="' + it.day + '" min="' + day + '" max="2035-12-31" aria-label="' + esc(t('pl_mv', ti)) + '"><button type="button" class="pl-rm" data-rm="' + it.id + '" aria-label="' + esc(t('pl_rm', ti)) + '" title="' + esc(t('ap_remove')) + '">×</button></li>';
     }).join('') + '</ul></details>';
     var info = Object.keys(p.info).map(function (c) { var x = p.info[c]; return x.left < 1 ? null : '<li>' + esc(p.rest ? t('pl_info_rest', courseName(c), x.remaining, x.left) : t('pl_info', courseName(c), x.remaining, x.left, x.quota)) + '</li>'; }).filter(Boolean);
     if (info.length) h += '<details class="pl-why"><summary>' + esc(t('pl_how')) + '</summary><ul>' + info.join('') + '</ul>' + (p.cap ? '<p>' + esc(t('pl_est', EST[2], EST[1], EST[3])) + '</p>' : '') + '</details>';

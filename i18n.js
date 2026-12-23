@@ -562,6 +562,28 @@
     sx_exams: 'Scores du mode examen', sx_exams_0: 'Aucun score pour l’instant. Chaque examen terminé est enregistré ici.', sx_bychap: 'Par chapitre', sx_last: 'Dernière fois', sx_all: 'Au total', sx_nochap: 'Autres questions', sx_right: '{0} justes sur {1}'
   });
 
+  /* 23 Dec 2026: calendar and tasks page (calendar.js), main navigation bar */
+  Object.assign(D.en, {
+    nv_main: 'Main menu', nv_cal: 'Calendar', nv_stats: 'Statistics', nv_opencal: 'Open the calendar',
+    cl_exams: 'Your exams', cl_prev: 'Earlier', cl_next: 'Later', cl_view: 'View', cl_month: 'Month', cl_week: 'Week', cl_range: '{0} to {1}',
+    cl_k_exam: 'Exam', cl_k_mine: 'Planned by you', cl_k_sug: 'Suggested from your exam dates', cl_nodates: 'Add your exam dates and the calendar suggests what to study each day.',
+    cl_secs: '{0} sections', cl_cards: '{0} flashcards', cl_cards_1: '1 flashcard', cl_more: '+ {0} more', cl_n: '{0} things to do', cl_n_1: '1 thing to do', cl_free: 'Free',
+    cl_todayis: 'Today, {0}', cl_empty: 'Nothing planned. Add a task, or enjoy the free day.', cl_empty_past: 'Nothing was planned on this day.',
+    cl_task: 'My task', cl_personal: 'No course', cl_addtask: 'Add a task', cl_addtoday: 'Add a task for today', cl_addfor: 'Add a task for {0}', cl_add: 'Add', cl_ph: 'For example: redo series 6', cl_what: 'What', cl_save: 'Save task', cl_nodate: 'No date yet', cl_sem2: 'Semester 2 courses',
+    cl_loose: 'To do, no date yet', cl_loose_0: 'Everything has a day.', cl_plan: 'Plan it', cl_planon: 'Plan “{0}” on {1}', cl_tomorrow: 'Move “{0}” to the next day', cl_tomorrow_t: 'Move to the next day', cl_moved: 'Moved to {0}.', cl_savedloose: 'Saved in your to-do list.',
+    cl_v_what: 'Write what you want to do.', cl_v_day: 'Choose a day.'
+  });
+  Object.assign(D.fr, {
+    nv_main: 'Menu principal', nv_cal: 'Calendrier', nv_stats: 'Statistiques', nv_opencal: 'Ouvrir le calendrier',
+    cl_exams: 'Tes examens', cl_prev: 'Plus tôt', cl_next: 'Plus tard', cl_view: 'Affichage', cl_month: 'Mois', cl_week: 'Semaine', cl_range: '{0} à {1}',
+    cl_k_exam: 'Examen', cl_k_mine: 'Prévu par toi', cl_k_sug: 'Suggéré selon tes dates d’examen', cl_nodates: 'Ajoute tes dates d’examen et le calendrier te suggère quoi étudier chaque jour.',
+    cl_secs: '{0} sections', cl_cards: '{0} flashcards', cl_cards_1: '1 flashcard', cl_more: '+ {0} autres', cl_n: '{0} choses à faire', cl_n_1: '1 chose à faire', cl_free: 'Libre',
+    cl_todayis: 'Aujourd’hui, {0}', cl_empty: 'Rien de prévu. Ajoute une tâche, ou profite de ta journée libre.', cl_empty_past: 'Rien n’était prévu ce jour-là.',
+    cl_task: 'Ma tâche', cl_personal: 'Sans cours', cl_addtask: 'Ajouter une tâche', cl_addtoday: 'Ajouter une tâche pour aujourd’hui', cl_addfor: 'Ajouter une tâche pour {0}', cl_add: 'Ajouter', cl_ph: 'Par exemple : refaire la série 6', cl_what: 'Quoi', cl_save: 'Enregistrer', cl_nodate: 'Pas encore de date', cl_sem2: 'Cours du semestre 2',
+    cl_loose: 'À faire, sans date', cl_loose_0: 'Tout a un jour.', cl_plan: 'Planifier', cl_planon: 'Planifier « {0} » : {1}', cl_tomorrow: 'Déplacer « {0} » au jour suivant', cl_tomorrow_t: 'Déplacer au jour suivant', cl_moved: 'Déplacé : {0}', cl_savedloose: 'Enregistré dans ta liste à faire.',
+    cl_v_what: 'Écris ce que tu veux faire.', cl_v_day: 'Choisis un jour.'
+  });
+
   function stored() { try { return localStorage.getItem('hec_lang'); } catch (e) { return null; } }
   function ok(c) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === c) return true; return false; }
   function pick() {

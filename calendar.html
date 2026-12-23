@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head><script>(function(){var r=document.documentElement,t='light';try{t=localStorage.getItem('hec_theme')||'light'}catch(e){}r.setAttribute('data-theme',t==='dark'?'dark':'light')})()</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Calendar · HEC BSc1 Study Hub</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="pages.css?v=20261223b">
+<link rel="stylesheet" href="calendar.css?v=20261223b">
+<script src="display.js?v=20261208"></script>
+</head>
+<body>
+<div class="top"><div class="wrap">
+ <a class="brand" href="index.html"><i>H</i>HEC BSc1</a>
+ <nav class="mainnav" aria-label="Main menu" data-i18n-label="nv_main"><a href="index.html" data-i18n="courses">Courses</a><a href="calendar.html" aria-current="page" data-i18n="nv_cal">Calendar</a><a href="exam.html" data-i18n="ex_title">Exam mode</a><a href="stats.html" data-i18n="nv_stats">Statistics</a></nav>
+ <div id="langslot"></div>
+ <button class="themebtn" id="themebtn" type="button" data-i18n-label="theme" aria-label="Toggle light / dark theme">◐</button>
+</div></div>
+<main class="cal">
+ <section class="cal-ex" id="cal-ex" aria-label="Your exams" data-i18n-label="cl_exams"></section>
+ <div class="cal-bar">
+  <h1 id="cal-h" aria-live="polite">Calendar</h1>
+  <div class="cal-go">
+   <button type="button" class="i" id="cal-prev" aria-label="Earlier" data-i18n-label="cl_prev"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <button type="button" id="cal-today" data-i18n="ap_today">Today</button>
+   <button type="button" class="i" id="cal-next" aria-label="Later" data-i18n-label="cl_next"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="cal-seg" role="group" aria-label="View" data-i18n-label="cl_view">
+   <button type="button" id="cal-m" aria-pressed="true" data-i18n="cl_month">Month</button>
+   <button type="button" id="cal-w" aria-pressed="false" data-i18n="cl_week">Week</button>
+  </div>
+ </div>
+ <div class="msg" id="cal-msg" role="alert" hidden></div>
+ <div class="cal-main" id="cal-main">
+  <div>
+   <section class="cal-box cal-grid" id="cal-grid" aria-label="Calendar" data-i18n-label="nv_cal"></section>
+   <p class="cal-key"><span class="e" data-i18n="cl_k_exam">Exam</span><span data-i18n="cl_k_mine">Planned by you</span><span class="s" data-i18n="cl_k_sug">Suggested from your exam dates</span></p>
+  </div>
+  <div class="cal-side">
+   <section class="cal-box" aria-labelledby="cal-dayh">
+    <div id="cal-day"></div>
+    <form class="cal-add" id="cal-add">
+     <label for="cal-new" id="cal-newl">Add a task</label>
+     <input type="text" id="cal-new" maxlength="200" autocomplete="off">
+     <div><select id="cal-course" aria-label="Course" data-i18n-label="f_course"></select><button class="primary" type="submit" data-i18n="cl_add">Add</button></div>
+    </form>
+   </section>
+   <section class="cal-box" aria-labelledby="cal-looseh">
+    <div class="lh"><h2 id="cal-looseh" data-i18n="cl_loose">To do, no date yet</h2><button type="button" class="cal-btn" id="cal-addloose" data-i18n="cl_add">Add</button></div>
+    <div id="cal-loose"></div>
+   </section>
+  </div>
+ </div>
+ <p class="cal-foot"><a class="ghost" href="index.html?setup=1" data-i18n="ps_open">Plan settings</a><button type="button" class="ghost" id="cal-ics" data-i18n="ics_btn">Add to my phone calendar</button></p>
+</main>
+<button type="button" class="primary fab" id="cal-fab" data-i18n="cl_addtask">Add a task</button>
+
+<dialog class="cal-dlg" id="cal-dlg" aria-labelledby="cal-dlgh">
+ <form id="cal-form" method="dialog">
+  <h2 id="cal-dlgh" data-i18n="cl_addtask">Add a task</h2>
+  <label class="f"><span data-i18n="cl_what">What</span><input type="text" id="cal-what" maxlength="200" autocomplete="off"></label>
+  <fieldset><legend data-i18n="f_course">Course</legend><div class="pills" id="cal-cs"></div></fieldset>
+  <fieldset><legend data-i18n="sx_day">Day</legend><div class="pills d" id="cal-ds"></div></fieldset>
+  <label class="f" id="cal-otherl" hidden><span data-i18n="ap_other">Other day</span><input type="date" id="cal-other" max="2035-12-31"></label>
+  <div class="msg" id="cal-dmsg" role="alert" hidden></div>
+  <div class="row"><button type="button" class="ghost" id="cal-cancel" data-i18n="ps_cancel">Cancel</button><button type="submit" class="primary" data-i18n="cl_save">Save task</button></div>
+ </form>
+</dialog>
+
+<footer class="sitefoot">
+ <span data-i18n="l_foot">Independent study aid built from student notes · not official HEC material</span>
+ <nav aria-label="Legal"><a href="legal.html#notice" data-i18n="legal">Legal notice</a><a href="legal.html#privacy" data-i18n="privacy">Privacy</a><a href="legal.html#terms" data-i18n="terms">Terms</a><a href="contact.html" data-i18n="contact">Contact</a></nav>
+</footer>
+
+<script src="i18n.js?v=20261223b"></script>
+<script src="config.js?v=20261223b"></script>
+<script src="vendor/supabase.min.js"></script>
+<script src="boot.js?v=20261208"></script>
+<script src="srs.js?v=20261208"></script>
+<script src="timer.js?v=20261223"></script>
+<script src="plan.js?v=20261223b"></script>
+<script src="calendar.js?v=20261223b"></script>
+<script>
+(async function(){
+ 'use strict';
+ var I=window.HEC_I18N;
+ document.title=I.t('nv_cal')+' · HEC BSc1 Study Hub';
+ window.HEC_ON_LANG=function(){location.reload()};
+ try{var B=await window.HEC_BOOT;HEC_CAL.init(B.sb,B.user)}catch(e){var m=document.getElementById('cal-msg');m.textContent=I.t('rv_fail');m.hidden=false}
+})();
+</script>
+</body>
+</html>

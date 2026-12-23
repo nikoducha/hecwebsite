@@ -35,6 +35,7 @@
   /* 22 Dec 2026: the header never overlaps. One row when everything fits; otherwise the tabs move to their own row (class hec-two, set by fit()) */
   '.top .homelink,.top .cmenu,.top .ov-prog,.top .themebtn,.top #hec-lang{flex:none}'+
   '.top .cm-btn{margin:0;padding:5px 10px 5px 5px}'+
+  '.top .hec-cal{flex:none;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);text-decoration:none}.top .hec-cal:hover{border-color:var(--acc)}@media(max-width:700px){.top .hec-cal{display:none!important}}.cm-pop .cm-cal{display:flex;align-items:center;gap:9px}'+
   '.top .cmenu{max-width:none!important}'+
   '.top .tabs{position:relative;overscroll-behavior-x:contain}'+
   '.hec-more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}'+
@@ -102,6 +103,11 @@
    links.forEach(function(a){var h2=a.getAttribute('href')||'',m=h2.match(/[?&]c=([a-z-]+)/)||h2.match(/([a-z-]+)(?:\.(?:fr|de|it))?\.html/);if((S1.indexOf(m&&m[1])>=0)===r[2])c.appendChild(a)});
    if(c.children.length>1)box.appendChild(c)});
   p.appendChild(box);p.classList.add('cm-2')})(D.getElementById('cm-pop'));
+
+ /* the calendar page: a button in the header (computers and tablets) and a line in the course menu (everywhere) */
+ (function(){var I=window.HEC_I18N,x=I&&I.t?I.t('nv_cal'):'Calendar',IC='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>';
+  var th=top&&top.querySelector('.themebtn');if(th){var a=D.createElement('a');a.className='hec-cal';a.href='calendar.html';a.title=x;a.setAttribute('aria-label',x);a.innerHTML=IC;th.parentNode.insertBefore(a,th)}
+  var p=D.getElementById('cm-pop'),home=p&&p.querySelector('.cm-home');if(p){var b=D.createElement('a');b.href='calendar.html';b.className='cm-home cm-cal';b.innerHTML=IC+'<span></span>';b.lastChild.textContent=x;if(home)home.insertAdjacentElement('afterend',b);else p.insertBefore(b,p.firstChild)}})();
 
  /* one row if it fits, two if not; soft fade where a row continues sideways */
  var tabs=top&&top.querySelector('.tabs'),ROWS=[];
