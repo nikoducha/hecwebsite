@@ -319,12 +319,54 @@ dialog.terms .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .pl-open{flex:none;font-size:13.5px;font-weight:700;color:var(--acc)}
 .ghost.sm{padding:4px 10px;font-size:13.5px;text-decoration:none;color:var(--fg)}
 .pl-more{margin-top:8px}
+#st-msg{margin-top:12px}
+.pl-mine{border-left:3px solid var(--ochre);padding-left:9px!important}
+.pl-tm,.pl-rm{flex:none;display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:8px;background:none;color:var(--fg3);padding:0}
+.pl-tm:hover,.pl-rm:hover{background:var(--bg2);color:var(--acc)}
+.pl-tm svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pl-rm{font-size:20px;line-height:1;margin-left:-6px}
+.pl-over{color:var(--fg2);background:var(--accbg);border-radius:10px;padding:8px 12px}
+.pl-later{margin-top:10px;font-size:14.5px}
+.pl-later summary{cursor:pointer;font-weight:600;color:var(--fg2)}
+.pl-later ul{list-style:none;margin:6px 0 0;padding:0}
+.pl-later li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.pl-later li:last-child{border-bottom:0}
+.pl-later a.pl-t{flex:1 1 170px;text-decoration:none}.pl-later a.pl-t:hover{color:var(--acc);text-decoration:underline}
+.pl-later input{width:auto;padding:5px 8px;font-size:14.5px}
+.xd-cal{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.xd-cal p{margin:0;flex:1 1 240px}
+/* search */
+.hs{margin:18px 0 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 20px;box-shadow:var(--shadow)}
+.hs label{font:700 18px/1.2 var(--serif);color:var(--fg);margin:0 0 8px}
+.hs input{width:100%}
+.hs-st{margin:8px 0 0;font-size:14px;color:var(--fg3)}.hs-st:empty{display:none}
+.hs-hint{margin:6px 0 0;font-size:14px;color:var(--fg3)}
+.hs-res{list-style:none;margin:4px 0 0;padding:0}
+.hs-res li{border-bottom:1px dashed var(--line)}.hs-res li:last-child{border-bottom:0}
+.hs-res a{display:flex;flex-direction:column;padding:8px 6px;color:var(--fg);text-decoration:none;border-radius:8px;line-height:1.35}
+.hs-res a:hover{background:var(--bg2)}.hs-res b{font-weight:600}.hs-res small{font-size:13.5px;color:var(--fg3)}.hs-res button{margin:8px 0 2px}
+/* plan setup */
+dialog.setup{max-width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+dialog.setup h2:focus{outline:none}
+dialog.setup .xd-list{grid-template-columns:minmax(0,1fr)}
+.ps-days{border:0;margin:0 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:8px}.ps-days legend{font-weight:600;font-size:15px;color:var(--fg2);margin-bottom:6px;padding:0}
+.ps-days label{flex-direction:row;align-items:center;gap:7px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--fg);cursor:pointer}
+.ps-days label:has(input:checked){border-color:var(--acc);background:var(--accbg)}
+.ps-days input{width:18px;height:18px;margin:0;accent-color:var(--acc)}
+.ps-min select{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:16px;color:var(--fg);max-width:260px}
+.ps-c{border:1px solid var(--line);border-radius:12px;padding:0 14px;margin:0 0 8px}.ps-c summary{cursor:pointer;font-weight:700;padding:11px 0}
+.ps-c ul{list-style:none;margin:0 0 8px;padding:0}.ps-c li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;padding:8px 0;border-top:1px dashed var(--line);font-size:15px}
+.ps-c li>span:first-child{flex:1 1 200px}
+.ps-seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.ps-seg label{flex-direction:row;gap:0;position:relative;cursor:pointer}.ps-seg label+label{border-left:1px solid var(--line)}
+.ps-seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.ps-seg span{padding:6px 11px;font-size:14px;color:var(--fg2)}.ps-seg input:checked+span{background:var(--acc);color:var(--onacc)}
+.ps-seg input:focus-visible+span{outline:2px solid var(--ochre);outline-offset:-2px}
 .pl-list li.pl-x{display:none}.pl-list.all li.pl-x{display:flex}
 .pl-why{margin-top:10px;font-size:14px;color:var(--fg2)}
 .pl-why summary{cursor:pointer;font-weight:600;color:var(--fg3)}
 .pl-why ul{margin:6px 0 0;padding-left:18px}
 .st-tools{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0;align-items:flex-start}
-.st-tools>a.ghost{text-decoration:none;color:var(--fg);display:inline-flex;align-items:center;gap:6px;padding:8px 14px}
+.st-tools>a.ghost,.st-tools>button.ghost{text-decoration:none;color:var(--fg);display:inline-flex;align-items:center;gap:6px;padding:8px 14px}
 .st-pop{min-width:0}
 .st-pop>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;cursor:pointer}
 .st-pop>summary::-webkit-details-marker{display:none}
@@ -351,7 +393,7 @@ dialog.terms .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .xchip.soon{background:var(--ochre);color:#fff}
 :root[data-theme="dark"] .xchip.soon{color:var(--onacc)}
 @media(max-width:1000px){.st-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.st-today{grid-column:1/-1;grid-row:1}}
-@media(max-width:640px){.st-grid{grid-template-columns:minmax(0,1fr)}.st-card{padding:16px}.xd-list{grid-template-columns:minmax(0,1fr)}.st-tools>a.ghost,.st-pop>summary{padding:7px 11px;font-size:14.5px}}
+@media(max-width:640px){.st-grid{grid-template-columns:minmax(0,1fr)}.st-card{padding:16px}.xd-list{grid-template-columns:minmax(0,1fr)}.st-tools>a.ghost,.st-tools>button.ghost,.st-pop>summary{padding:7px 11px;font-size:14.5px}}
 </style>
 </head>
 <body>
@@ -568,15 +610,26 @@ dialog.terms .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
     <article class="st-card st-streak" aria-labelledby="st-streak-h"><h3 id="st-streak-h" data-i18n="st_h">Study streak</h3><div class="st-body" id="st-streak-body"></div></article>
    </div>
    <div class="st-tools">
+    <button class="ghost" type="button" id="st-setup"><span data-i18n="ps_open">Plan settings</span></button>
+    <button class="ghost" type="button" id="st-timer"><span data-i18n="ft_title">Focus timer</span></button>
     <a class="ghost" href="exam.html"><span data-i18n="ex_title">Exam mode</span></a>
     <a class="ghost" href="review.html?deck=mistakes"><span data-i18n="mk_title">My mistakes</span></a>
+    <a class="ghost" href="stats.html"><span data-i18n="sx_title">My statistics</span></a>
     <details class="st-pop" id="st-dates"><summary class="ghost"><span data-i18n="xd_h">Exam dates</span></summary><div class="st-popbody" id="st-dates-body"></div></details>
     <details class="st-pop"><summary class="ghost"><span data-i18n="ds_h">Text size and font</span></summary><div class="st-popbody" id="st-display-body"></div></details>
     <!-- "Share your notes" is hidden until migration 0009_donations.sql is applied (share.html cannot save without it).
          To bring it back: <a class="ghost" href="share.html"><span data-i18n="sh_link">Share your notes</span></a> -->
    </div>
    <div class="msg" id="st-msg" role="alert" hidden></div>
+   <form class="hs" id="hs" role="search">
+    <label for="hs-q" data-i18n="hs_label">Search all courses</label>
+    <input type="search" id="hs-q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-describedby="hs-hint" aria-keyshortcuts="/">
+    <p class="hs-st" id="hs-st" role="status" aria-live="polite"></p>
+    <ul class="hs-res" id="hs-res" hidden></ul>
+    <p class="hs-hint" id="hs-hint" data-i18n="hs_hint">Chapter and section titles, for example: elasticity, bond, normal distribution.</p>
+   </form>
   </section>
+  <dialog class="terms setup" id="setupdlg" aria-labelledby="ps-h"></dialog>
 
   <p class="eyebrow" data-i18n="courses">Courses</p>
   <div class="grid" id="grid"></div>
@@ -608,13 +661,16 @@ dialog.terms .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
  </section>
 </main>
 
-<script src="i18n.js?v=20261222d"></script>
-<script src="config.js?v=20261222"></script>
+<script src="i18n.js?v=20261223"></script>
+<script src="config.js?v=20261223"></script>
 <script src="notice.js?v=20261130c"></script>
 <script src="track.js"></script>
 <script src="vendor/supabase.min.js"></script>
 <script src="srs.js?v=20261208"></script>
-<script src="planner.js?v=20261216"></script>
+<script src="timer.js?v=20261223"></script>
+<script src="plan.js?v=20261223"></script>
+<script src="search.js?v=20261223"></script>
+<script src="planner.js?v=20261223"></script>
 <script>
 (function(){
 'use strict';
@@ -761,7 +817,7 @@ function render(){
  $('gate').hidden=signed||!state.ready&&CONFIGURED;
  $('hub').hidden=!signed;$('who').hidden=!signed;
  $('setup-msg').hidden=CONFIGURED;
- if(!signed){$('grid').textContent='';termsFor=null;plannerFor=null;$('study').hidden=true;if($('termsdlg').open)$('termsdlg').close();return}
+ if(!signed){$('grid').textContent='';termsFor=null;plannerFor=null;$('study').hidden=true;if($('termsdlg').open)$('termsdlg').close();if($('setupdlg').open)$('setupdlg').close();return}
  $('whoname').textContent=state.user.name;
  $('hello').textContent=state.paid?t('hello_back',state.user.name):t('hello',state.user.name);
  $('price').textContent=price;
@@ -776,7 +832,7 @@ function render(){
  buildGrid(state.paid);
  $('study').hidden=!(state.paid&&window.HEC_PLANNER);
  if(state.paid&&window.HEC_PLANNER){
-  if(plannerFor!==state.user.id){plannerFor=state.user.id;HEC_PLANNER.init({sb:sb,user:function(){return state.user},ready:function(){return !!state.progReady},courses:COURSES,gotMap:gotMap,setGot:setGot})}
+  if(plannerFor!==state.user.id){plannerFor=state.user.id;if(window.HEC_SEARCH)HEC_SEARCH.init();HEC_PLANNER.init({sb:sb,user:function(){return state.user},ready:function(){return !!state.progReady},courses:COURSES,gotMap:gotMap,setGot:setGot})}
   else{HEC_PLANNER.render()}
  }
 }
@@ -999,7 +1055,7 @@ if(!REDUCE&&'IntersectionObserver' in window){
 
 /* ---------- language ---------- */
 $('langslot').appendChild(I.switcher());
-window.HEC_ON_LANG=function(){I.apply();show(curForm);render();landing();if($('termsdlg').open)$('tm-p').textContent=t('tm_p',termsDate())};
+window.HEC_ON_LANG=function(){I.apply();show(curForm);render();landing();window.dispatchEvent(new Event('hec-lang'));if($('termsdlg').open)$('tm-p').textContent=t('tm_p',termsDate())};
 landing();
 I.apply();
 

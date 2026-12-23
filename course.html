@@ -40,8 +40,8 @@ a{color:var(--acc);font-weight:700}
  <p id="msg" role="status" data-i18n="c_opening">Opening your course…</p>
  <a id="back" href="index.html" hidden data-i18n="c_back">Back to all courses</a>
 </div>
-<script src="i18n.js?v=20261222d"></script>
-<script src="config.js?v=20261222"></script>
+<script src="i18n.js?v=20261223"></script>
+<script src="config.js?v=20261223"></script>
 <script src="track.js"></script>
 <script src="vendor/supabase.min.js"></script>
 <script>
@@ -76,6 +76,8 @@ a{color:var(--acc);font-weight:700}
   snippet+='<script src="coursenav.js?v=8"><\/script>';
   snippet+='<script src="srs.js?v=20261208"><\/script>'; // flashcard scheduling, My mistakes, ?sec= links
   snippet+='<script src="practice.js?v=20261222"><\/script>'; // answer boxes, find my mistake, past papers
+  snippet+='<script src="timer.js?v=20261223"><\/script>'; // focus timer (only shown while it runs)
+  snippet+='<script src="plan.js?v=20261223"><\/script>'; // "Add to my plan", ?ex= and ?pp= links
   snippet+='<p id="hec-credits" hidden style="text-align:center;font:13px/1.5 system-ui,sans-serif;margin:32px 16px 0;opacity:.75"></p>';
   snippet+='<p style="text-align:center;font:13px/1.5 system-ui,sans-serif;margin:32px 16px 40px;opacity:.7"><a href="legal.html" style="color:inherit">'+t('legal_all')+'</a></p>';
   html=/<\/body>\s*<\/html>\s*$/i.test(html)?html.replace(/<\/body>\s*<\/html>\s*$/i,snippet+'$&'):html+snippet;

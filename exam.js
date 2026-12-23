@@ -3,6 +3,7 @@
    mini tests and the exercises of the chosen chapters: never the same question twice in one run, and never two
    from the same chapter in a row when that can be avoided. At the end: the score per chapter, and every wrong
    answer with a link to the section that explains it. Wrong answers go to "My mistakes" (srs.js).
+   Each score (total and per chapter, no questions and no answers) is saved in exam_results and listed under the form.
    window.HEC_EXAM = { mount(root), draw(pool, n), parseNum(text) } */
 (function () {
   'use strict';
@@ -108,7 +109,7 @@
       h += '</fieldset><div class="ex-row"><label class="f">' + esc(t('ex_n')) + '<input type="number" id="ex-n" min="1" max="100" step="1" value="' + cfg.n + '" inputmode="numeric"></label>' +
         '<label class="f">' + esc(t('ex_timer')) + '<select id="ex-min">' + TIMERS.map(function (m) { return '<option value="' + m + '"' + (m === cfg.minutes ? ' selected' : '') + '>' + esc(m ? t('ex_min', m) : t('ex_notimer')) + '</option>'; }).join('') + '</select></label></div>' +
         '<p class="ex-pool" id="ex-pool" aria-live="polite"></p><div class="msg" id="ex-msg" role="alert"' + (msg ? '' : ' hidden') + '>' + esc(msg || '') + '</div>' +
-        '<p style="margin:16px 0 0"><button class="primary" type="submit" id="ex-go">' + esc(t('ex_start')) + '</button></p></form>';
+        '<p style="margin:16px 0 0"><button class="primary" type="submit" id="ex-go">' + esc(t('ex_start')) + '</button></p></form><section id="ex-hist" class="ex-hist" hidden></section>';
       root.innerHTML = h;
       var form = root.querySelector('form');
       cfg.courses.forEach(function (c) { loadCourse(c); });
@@ -135,7 +136,19 @@
         save(); poolInfo();
       });
       form.addEventListener('submit', function (e) { e.preventDefault(); start(); });
-      poolInfo();
+      poolInfo(); history();
+    }
+    /* the last saved scores, under the form */
+    async function history() {
+      var box = root.querySelector('#ex-hist'), sb = S.client(), u = await S.uid(); if (!box || !sb || !u || !window.HEC_STATS) return;
+      var r = await sb.from('exam_results').select('taken_at,questions,correct,minutes,chapters').eq('user_id', u).order('taken_at', { ascending: false }).limit(5);
+      if (r.error) { console.warn('exam_results:', r.error.message); return; }
+      if (!r.data.length || !box.isConnected) return;
+      box.innerHTML = '<h2>' + esc(t('ex_hist')) + '</h2>' + HEC_STATS.list(r.data) + '<p style="margin:12px 0 0"><a class="ghost" href="stats.html">' + esc(t('ex_histall')) + '</a></p>'; box.hidden = false;
+    }
+    async function saveResult(row, el) {
+      try { var sb = S.client(), u = await S.uid(); if (!sb || !u) throw new Error('signed out'); row.user_id = u; var r = await sb.from('exam_results').insert(row); if (r.error) throw r.error; el.innerHTML = esc(t('ex_saved')) + ' <a href="stats.html">' + esc(t('ex_histall')) + '</a>'; }
+      catch (e) { console.warn('exam_results:', e && e.message || e); el.className = 'msg'; el.innerHTML = esc(t('ex_savefail')) + ' <button type="button" class="ghost">' + esc(t('ex_retry')) + '</button>'; el.querySelector('button').addEventListener('click', function () { el.className = 'mini'; el.textContent = t('xd_saving'); saveResult(row, el); }); }
     }
     function loadCourse(c) {
       var box = root.querySelector('.ex-chbox[data-c="' + c + '"]'); if (!box) return;
@@ -253,9 +266,9 @@
         per[k].n++; if (good) { per[k].ok++; ok++; } else wrong.push({ q: q, a: r.ans[i], i: i });
       });
       wrong.forEach(function (w) { S.addMistake(w.q.course, w.q.item.id); });
-      var pct = Math.round(100 * ok / r.qs.length);
+      var pct = Math.round(100 * ok / r.qs.length), mins = Math.round((Date.now() - r.start) / 60000);
       var h = '<div class="ex-res">' + (timeUp ? '<p class="msg info" role="status">' + esc(t('ex_timeup')) + '</p>' : '') +
-        '<div class="card" style="text-align:center"><p class="eyebrow">' + esc(t('ex_result')) + '</p><p class="ex-score">' + ok + ' / ' + r.qs.length + '</p><p class="lead" style="margin:6px auto 0">' + esc(t('ex_pct', pct, Math.round((Date.now() - r.start) / 60000))) + '</p></div>' +
+        '<div class="card" style="text-align:center"><p class="eyebrow">' + esc(t('ex_result')) + '</p><p class="ex-score">' + ok + ' / ' + r.qs.length + '</p><p class="lead" style="margin:6px auto 0">' + esc(t('ex_pct', pct, mins)) + '</p><p class="mini" id="ex-saved" role="status" style="margin:8px 0 0">' + esc(t('xd_saving')) + '</p></div>' +
         '<h2 style="margin:28px 0 10px;font-size:24px">' + esc(t('ex_perchap')) + '</h2><div class="card" style="padding:8px 16px;overflow-x:auto"><table><thead><tr><th scope="col">' + esc(t('ex_chapter')) + '</th><th scope="col" class="n">' + esc(t('ex_score')) + '</th></tr></thead><tbody>' +
         order.map(function (k) { var p = per[k]; return '<tr><td><span class="mini">' + esc(t('n:' + p.course)) + '</span><br>' + esc(p.title) + '</td><td class="n"><b>' + p.ok + ' / ' + p.n + '</b> <span class="mini">' + Math.round(100 * p.ok / p.n) + '%</span></td></tr>'; }).join('') + '</tbody></table></div>';
       if (wrong.length) {
@@ -271,6 +284,8 @@
       }
       h += '<p style="display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0"><button type="button" class="primary" id="ex-again">' + esc(t('ex_again')) + '</button>' + (wrong.length ? '<a class="ghost" href="review.html?deck=mistakes">' + esc(t('mk_review')) + '</a>' : '') + '<a class="ghost" href="index.html">' + esc(t('rv_back')) + '</a></p></div>';
       root.innerHTML = h;
+      if (!r.qs.some(function (q, i) { return answered(q, r.ans[i]); })) root.querySelector('#ex-saved').remove(); // nothing answered: not a score
+      else saveResult({ questions: r.qs.length, correct: ok, minutes: Math.min(1440, Math.max(0, mins)), time_limit: r.end ? Math.round((r.end - r.start) / 60000) : 0, chapters: order.map(function (k) { var p = per[k]; return { c: p.course, ch: p.ch || null, n: p.n, ok: p.ok }; }) }, root.querySelector('#ex-saved'));
       root.querySelector('#ex-again').addEventListener('click', function () { setup(); window.scrollTo(0, 0); });
       var c = root.querySelector('.ex-res .card'); if (c) { c.setAttribute('tabindex', '-1'); c.focus(); }
       window.scrollTo(0, 0);

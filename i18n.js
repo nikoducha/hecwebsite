@@ -515,6 +515,53 @@
     cm_s1: 'Semestre 1', cm_s2: 'Semestre 2'
   });
 
+  /* 23 Dec 2026: "Add to my plan" and calendar file (plan.js), plan setup (planner.js), focus timer (timer.js),
+     search (search.js), saved exam-mode scores (exam.js), statistics (stats.js) */
+  Object.assign(D.en, {
+    ap_add: 'Add to my plan', ap_in: 'In my plan: {0}', ap_when: 'When do you want to study this?', ap_move: 'Move it to another day', ap_today: 'Today', ap_tomorrow: 'Tomorrow', ap_other: 'Other day',
+    ap_remove: 'Remove from my plan', ap_saved: 'Saved for {0}.', ap_see: 'See my plan', ap_k_paper: 'Past paper', ap_k_ex: 'Exercises',
+    ft_title: 'Focus timer', ft_focus: 'Focus', ft_onbreak: 'Break', ft_started: 'Focus timer started: {0} minutes.', ft_break_started: 'Break started: {0} minutes.', ft_done: 'Session finished. Well done!', ft_break_done: 'The break is over.',
+    ft_count: '{0} sessions today.', ft_count_1: '1 session today.', ft_break: '{0}-minute break', ft_again: 'New {0} minutes', ft_close: 'Close', ft_stop: 'Stop', ft_pause: 'Pause', ft_resume: 'Resume',
+    ft_start_this: 'Start 25 minutes now', ft_start_for: 'Start a 25-minute session: {0}',
+    hs_label: 'Search all courses', hs_hint: 'Chapter and section titles, for example: elasticity, bond, normal distribution.', hs_n: '{0} results', hs_n_1: '1 result', hs_0: 'Nothing found for “{0}”. Try another word.', hs_more: 'Show {0} more', hs_chapter: 'Chapter', hs_fail: 'Search is not available right now. Try again later.',
+    ics_btn: 'Add to my phone calendar', ics_hint: 'Downloads a file with your exam dates and the items in your plan. Open it to add them to Apple, Google or Outlook Calendar. After a change, download it again.', ics_none: 'Add an exam date or plan something first.', ics_ok: 'Calendar file downloaded. Open it to add the dates.', ics_exam: 'Exam: {0}',
+    pl_rest: 'No study day today, as you chose in the plan settings.', pl_over: 'To finish everything before your exams you would need about {0} minutes a day; you planned {1}. The weakest chapters come first.',
+    pl_from: 'planned for {0}', pl_added: 'added by you', pl_rm: 'Remove “{0}” from my plan', pl_min: 'about {0} min', pl_itemsfail: 'The items you added could not be loaded.', pl_later: '{0} planned for later', pl_later_1: '1 planned for later', pl_mv: 'Day for “{0}”',
+    pl_info: '{0}: {1} sections left, {2} study days before the exam, {3} today.', pl_info_rest: '{0}: {1} sections left, {2} study days before the exam.', pl_est: 'We count about {0} minutes for a section, {1} in a chapter you marked “Weak” and {2} in a “Strong” one.',
+    ps_open: 'Plan settings', ps_step: 'Step {0} of {1}', ps_h1: 'When are your exams?', ps_p1: 'Enter the date of each exam you take. The winter session runs from {0} to {1}.', ps_h2: 'When can you study?', ps_p2: 'Your daily list is made to fit.', ps_h3: 'How confident do you feel?', ps_p3: 'Weak chapters come first and get more time. You can change this at any time.',
+    ps_days: 'Study days', ps_wd0: 'Mon', ps_wd1: 'Tue', ps_wd2: 'Wed', ps_wd3: 'Thu', ps_wd4: 'Fri', ps_wd5: 'Sat', ps_wd6: 'Sun', ps_min: 'Time per study day', ps_nolimit: 'No limit', ps_m: '{0} minutes', ps_hr: '{0} h', ps_hm: '{0} h {1}',
+    ps_cf1: 'Weak', ps_cf2: 'OK', ps_cf3: 'Strong', ps_nocourse: 'Enter at least one exam date in step 1 to rate its chapters.', ps_back: 'Back', ps_next: 'Next', ps_save: 'Make my plan', ps_later: 'Not now', ps_cancel: 'Cancel', ps_saved: 'Your plan is ready.',
+    ex_hist: 'Your last scores', ex_histall: 'All my statistics', ex_saved: 'Score saved.', ex_savefail: 'Your score could not be saved.', ex_retry: 'Try again',
+    sx_eb: 'Only you can see this', sx_title: 'My statistics', sx_lead: 'Your study time, your scores and the chapters that need more work.', sx_period: 'Period', sx_days: '{0} days', sx_m: '{0} min', sx_h: '{0} h', sx_hm: '{0} h {1} min',
+    sx_time: 'Study time', sx_perday: '{0} a day on average', sx_active: 'Study days', sx_active_h: 'of {0}, with 10 minutes or more', sx_acc: 'Exam mode', sx_acc_h: '{0} of {1} questions right', sx_acc_0: 'No exam in this period',
+    sx_chart: 'Minutes per day', sx_best: 'Best day: {0}, {1}', sx_chart_a: 'Bar chart of your study time over {0} days: {1} in total, most on {2} with {3}.', sx_table: 'Show as a table', sx_day: 'Day', sx_nodata: 'No study time in this period yet.',
+    sx_courses: 'By course', sx_got: 'Sections done', sx_mk: 'Open mistakes', sx_mixed: 'Exam mode and mixed reviews', sx_courses_p: 'Study time and exam mode are for the period you chose; sections done and open mistakes are as of today.',
+    sx_weak: 'Chapters to work on', sx_weak_p: 'The chapters with the most open mistakes first, then those below 70% in exam mode.', sx_weak_0: 'Nothing here yet. Do a mini test or exam mode and your weak chapters appear.', sx_exm: 'exam mode {0} / {1}',
+    sx_exams: 'Exam mode scores', sx_exams_0: 'No saved scores yet. Every exam you finish is saved here.', sx_bychap: 'By chapter', sx_last: 'Last time', sx_all: 'All together', sx_nochap: 'Other questions', sx_right: '{0} of {1} right'
+  });
+  Object.assign(D.fr, {
+    ap_add: 'Ajouter à mon plan', ap_in: 'Dans mon plan : {0}', ap_when: 'Quand veux-tu étudier ceci ?', ap_move: 'Déplacer à un autre jour', ap_today: 'Aujourd’hui', ap_tomorrow: 'Demain', ap_other: 'Autre jour',
+    ap_remove: 'Retirer de mon plan', ap_saved: 'Enregistré pour le {0}', ap_see: 'Voir mon plan', ap_k_paper: 'Ancien examen', ap_k_ex: 'Exercices',
+    ft_title: 'Minuteur', ft_focus: 'Concentration', ft_onbreak: 'Repos', ft_started: 'Minuteur lancé : {0} minutes.', ft_break_started: 'Pause lancée : {0} minutes.', ft_done: 'Session terminée. Bravo !', ft_break_done: 'La pause est finie.',
+    ft_count: '{0} sessions aujourd’hui.', ft_count_1: '1 session aujourd’hui.', ft_break: 'Pause de {0} minutes', ft_again: 'Encore {0} minutes', ft_close: 'Fermer', ft_stop: 'Arrêter', ft_pause: 'Pause', ft_resume: 'Reprendre',
+    ft_start_this: 'Commencer 25 minutes', ft_start_for: 'Lancer une session de 25 minutes : {0}',
+    hs_label: 'Chercher dans tous les cours', hs_hint: 'Titres des chapitres et des sections, par exemple : élasticité, obligation, loi normale.', hs_n: '{0} résultats', hs_n_1: '1 résultat', hs_0: 'Rien trouvé pour « {0} ». Essaie un autre mot.', hs_more: 'Afficher {0} de plus', hs_chapter: 'Chapitre', hs_fail: 'La recherche n’est pas disponible pour le moment. Réessaie plus tard.',
+    ics_btn: 'Ajouter au calendrier du téléphone', ics_hint: 'Télécharge un fichier avec tes dates d’examen et les éléments de ton plan. Ouvre-le pour les ajouter au calendrier Apple, Google ou Outlook. Après un changement, télécharge-le à nouveau.', ics_none: 'Ajoute d’abord une date d’examen ou un élément à ton plan.', ics_ok: 'Fichier téléchargé. Ouvre-le pour ajouter les dates.', ics_exam: 'Examen : {0}',
+    pl_rest: 'Pas d’étude aujourd’hui, comme choisi dans les réglages du plan.', pl_over: 'Pour tout finir avant tes examens, il faudrait environ {0} minutes par jour ; tu en as prévu {1}. Les chapitres les plus faibles passent en premier.',
+    pl_from: 'prévu le {0}', pl_added: 'ajouté par toi', pl_rm: 'Retirer « {0} » de mon plan', pl_min: 'environ {0} min', pl_itemsfail: 'Les éléments que tu as ajoutés n’ont pas pu être chargés.', pl_later: '{0} prévus pour plus tard', pl_later_1: '1 prévu pour plus tard', pl_mv: 'Jour pour « {0} »',
+    pl_info: '{0} : {1} sections restantes, {2} jours d’étude avant l’examen, {3} aujourd’hui.', pl_info_rest: '{0} : {1} sections restantes, {2} jours d’étude avant l’examen.', pl_est: 'Nous comptons environ {0} minutes par section, {1} dans un chapitre marqué « Faible » et {2} dans un chapitre « Solide ».',
+    ps_open: 'Réglages du plan', ps_step: 'Étape {0} sur {1}', ps_h1: 'Quand sont tes examens ?', ps_p1: 'Indique la date de chaque examen que tu passes. La session d’hiver va du {0} au {1}.', ps_h2: 'Quand peux-tu étudier ?', ps_p2: 'Ta liste du jour s’adapte.', ps_h3: 'Où en es-tu ?', ps_p3: 'Les chapitres faibles passent en premier et reçoivent plus de temps. Tu peux changer cela à tout moment.',
+    ps_days: 'Jours d’étude', ps_wd0: 'Lun', ps_wd1: 'Mar', ps_wd2: 'Mer', ps_wd3: 'Jeu', ps_wd4: 'Ven', ps_wd5: 'Sam', ps_wd6: 'Dim', ps_min: 'Temps par jour d’étude', ps_nolimit: 'Sans limite', ps_m: '{0} minutes', ps_hr: '{0} h', ps_hm: '{0} h {1}',
+    ps_cf1: 'Faible', ps_cf2: 'Moyen', ps_cf3: 'Solide', ps_nocourse: 'Indique au moins une date d’examen à l’étape 1 pour évaluer ses chapitres.', ps_back: 'Retour', ps_next: 'Suivant', ps_save: 'Créer mon plan', ps_later: 'Pas maintenant', ps_cancel: 'Annuler', ps_saved: 'Ton plan est prêt.',
+    ex_hist: 'Tes derniers scores', ex_histall: 'Toutes mes statistiques', ex_saved: 'Score enregistré.', ex_savefail: 'Ton score n’a pas pu être enregistré.', ex_retry: 'Réessayer',
+    sx_eb: 'Toi seul·e peux voir cette page', sx_title: 'Mes statistiques', sx_lead: 'Ton temps d’étude, tes scores et les chapitres à retravailler.', sx_period: 'Période', sx_days: '{0} jours', sx_m: '{0} min', sx_h: '{0} h', sx_hm: '{0} h {1} min',
+    sx_time: 'Temps d’étude', sx_perday: '{0} par jour en moyenne', sx_active: 'Jours d’étude', sx_active_h: 'sur {0}, avec 10 minutes ou plus', sx_acc: 'Mode examen', sx_acc_h: '{0} questions justes sur {1}', sx_acc_0: 'Aucun examen sur cette période',
+    sx_chart: 'Minutes par jour', sx_best: 'Meilleur jour : {0}, {1}', sx_chart_a: 'Graphique de ton temps d’étude sur {0} jours : {1} au total, le plus le {2} avec {3}.', sx_table: 'Afficher en tableau', sx_day: 'Jour', sx_nodata: 'Pas encore de temps d’étude sur cette période.',
+    sx_courses: 'Par cours', sx_got: 'Sections faites', sx_mk: 'Erreurs ouvertes', sx_mixed: 'Mode examen et révisions mélangées', sx_courses_p: 'Le temps d’étude et le mode examen valent pour la période choisie ; les sections faites et les erreurs ouvertes, pour aujourd’hui.',
+    sx_weak: 'Chapitres à travailler', sx_weak_p: 'D’abord les chapitres avec le plus d’erreurs ouvertes, puis ceux sous 70 % en mode examen.', sx_weak_0: 'Rien pour l’instant. Fais un mini-test ou un mode examen et tes chapitres faibles apparaissent.', sx_exm: 'mode examen {0} / {1}',
+    sx_exams: 'Scores du mode examen', sx_exams_0: 'Aucun score pour l’instant. Chaque examen terminé est enregistré ici.', sx_bychap: 'Par chapitre', sx_last: 'Dernière fois', sx_all: 'Au total', sx_nochap: 'Autres questions', sx_right: '{0} justes sur {1}'
+  });
+
   function stored() { try { return localStorage.getItem('hec_lang'); } catch (e) { return null; } }
   function ok(c) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === c) return true; return false; }
   function pick() {
