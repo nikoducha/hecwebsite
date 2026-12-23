@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head><script>(function(){var r=document.documentElement,t='light';try{t=localStorage.getItem('hec_theme')||'light'}catch(e){}r.setAttribute('data-theme',t==='dark'?'dark':'light')})()</script>
+<script>/* an invitation link is kept while the visitor signs in */(function(){var m=/[?&]add=([A-Za-z0-9-]{7,8})/.exec(location.search);if(m)try{localStorage.setItem('hec_friend',m[1].toUpperCase().replace(/-/g,''))}catch(e){}})()</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Friends · HEC BSc1 Study Hub</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="pages.css?v=20261223c">
+<link rel="stylesheet" href="friends.css?v=20261223c">
+<script src="display.js?v=20261208"></script>
+</head>
+<body>
+<div class="top"><div class="wrap">
+ <a class="brand" href="index.html"><i>H</i>HEC BSc1</a>
+ <nav class="mainnav" aria-label="Main menu" data-i18n-label="nv_main"><a href="index.html" data-i18n="courses">Courses</a><a href="calendar.html" data-i18n="nv_cal">Calendar</a><a href="friends.html" aria-current="page" data-i18n="nv_friends">Friends</a><a href="exam.html" data-i18n="ex_title">Exam mode</a><a href="stats.html" data-i18n="nv_stats">Statistics</a></nav>
+ <div id="langslot"></div>
+ <button class="themebtn" id="themebtn" type="button" data-i18n-label="theme" aria-label="Toggle light / dark theme">◐</button>
+</div></div>
+<main class="fd">
+ <div class="msg" id="fd-err" role="alert" hidden></div>
+ <div id="fd"><p data-i18n="rv_loading">Loading…</p></div>
+</main>
+<dialog class="fd-dlg" id="fd-dlg" aria-labelledby="fd-dt"><form method="dialog"><p id="fd-dt">Are you sure?</p><div class="fd"><button type="submit" class="fd-btn" value="no" data-i18n="ps_cancel">Cancel</button><button type="submit" class="primary" id="fd-dy" value="yes">Yes</button></div></form></dialog>
+
+<footer class="sitefoot">
+ <span data-i18n="l_foot">Independent study aid built from student notes · not official HEC material</span>
+ <nav aria-label="Legal"><a href="legal.html#notice" data-i18n="legal">Legal notice</a><a href="legal.html#privacy" data-i18n="privacy">Privacy</a><a href="legal.html#terms" data-i18n="terms">Terms</a><a href="contact.html" data-i18n="contact">Contact</a></nav>
+</footer>
+
+<script src="i18n.js?v=20261223c"></script>
+<script src="config.js?v=20261223c"></script>
+<script src="vendor/supabase.min.js"></script>
+<script src="boot.js?v=20261208"></script>
+<script src="srs.js?v=20261208"></script>
+<script src="timer.js?v=20261223"></script>
+<script src="friends.js?v=20261223c"></script>
+<script>
+(async function(){
+ 'use strict';
+ var I=window.HEC_I18N;
+ document.title=I.t('nv_friends')+' · HEC BSc1 Study Hub';
+ window.HEC_ON_LANG=function(){location.reload()};
+ try{var B=await window.HEC_BOOT;await HEC_FRIENDS.init(B.sb,B.user)}catch(e){console.warn('friends:',e&&e.message||e);document.getElementById('fd').textContent='';var m=document.getElementById('fd-err');m.textContent=I.t('rv_fail');m.hidden=false}
+})();
+</script>
+</body>
+</html>

@@ -44,7 +44,7 @@
     data.mistakeCourses = {}; (res[4] || []).forEach(function (m) { data.mistakeCourses[m.course] = (data.mistakeCourses[m.course] || 0) + 1; });
     data.outlines = res[5] && res[5].courses || null;
     data.loaded = true; data.err = !!(res[0].error || res[1].error);
-    render(); settleDone(); askSetup();
+    render(); settleDone(); askSetup(); xpCard();
     if (/[?&]setup=1/.test(location.search)) { try { history.replaceState(null, '', location.pathname); } catch (e) {} openSetup(); } // from the calendar page
   }
   // a planned section marked "Got it" inside its course is done in the plan too
@@ -68,6 +68,20 @@
     var d = new Date(), dow = (d.getDay() + 6) % 7, mon = S.addDays(today(), -dow), out = [];
     for (var i = 0; i < 7; i++) out.push(S.addDays(mon, i));
     return out;
+  }
+
+  /* ---------- XP and level (migration 0015, page friends.html) ---------- */
+  async function xpCard() {
+    var el = $('st-xp'), u = hub.user(); if (!el || !u) return;
+    var r; try { r = await hub.sb.rpc('social_state'); } catch (e) { r = { error: e }; }
+    if (!hub.user() || hub.user().id !== u.id) return; if (r.error || !r.data || !r.data.xp) { el.hidden = true; return; }
+    var d = r.data, x = d.xp, l = Math.floor((1 + Math.sqrt(1 + x.total / 12.5)) / 2), a = 50 * l * (l - 1), b = 50 * l * (l + 1), inv = ''; // same levels as friends.js
+    function num(n) { return Number(n).toLocaleString(I.lang === 'fr' ? 'fr-CH' : 'en-GB'); }
+    try { inv = localStorage.getItem('hec_friend') || ''; } catch (e) {}
+    var h = '<p class="l"><span>' + esc(t('fd_level', l)) + '</span><span>' + esc(t('xc_today', num(x.today))) + '</span></p><span class="b" aria-hidden="true"><b style="width:' + 100 * (x.total - a) / (b - a) + '%"></b></span><p class="st-dim">' + esc(t('xc_to', num(b - x.total), l + 1)) + '</p>';
+    if (d.joined && d.friends.length && x.week + d.friends[0].week > 0) { var n = 1 + d.friends.filter(function (f) { return f.week > x.week; }).length, o = n === 1 ? 'fd_ord1' : I.lang === 'fr' ? 'fd_ordn' : 'fd_ord' + (n % 100 > 10 && n % 100 < 14 ? 'n' : { 1: '1x', 2: '2x', 3: '3x' }[n % 10] || 'n'); h += '<p>' + esc(t('xc_rank', t(o, n), d.friends.length + 1)) + '</p>'; }
+    if (d.joined && d.requests.length) h += '<p><b>' + esc(tn('xc_req', d.requests.length)) + '</b></p>'; else if (inv) h += '<p><b>' + esc(t('xc_inv')) + '</b></p>';
+    el.innerHTML = h + '<a href="friends.html">' + esc(t(d.joined ? 'xc_open' : 'xc_join')) + '</a>'; el.hidden = false;
   }
 
   /* ---------- the plan ---------- */
