@@ -79,12 +79,16 @@
   function nums(s) { var out = [], m, re = /(^|[^\w.^(])?(-?\d+(?:\.\d+)?)(\s*%)?/g; s = clean(s).replace(/\^\([^)]*\)/g, ' '); while ((m = re.exec(s))) out.push({ v: +m[2], pc: !!m[3] }); return out; }
   /* the values a piece of solution arrives at: after "=", "≈" or in bold; every number if there is none */
   function results(html) {
-    var txt = clean(flat(html)), out = [], m, re = /[=≈:]\s*(?:CHF|\$|€|USD)?\s*(-?\d+(?:\.\d+)?)(\s*%)?(?![\d.]*\s*[*\/^(])/g;
+    var txt = clean(flat(html)).replace(/=\s*0\s*(?=⇒)/g, ' '), out = [], m, re = /[=≈:]\s*(?:CHF|\$|€|USD)?\s*(-?\d+(?:\.\d+)?)(\s*%)?(?![\d.]*(?:\s*[*\/^]|\())/g;
     while ((m = re.exec(txt))) out.push(+m[1]);
-    var d = el('div', '', html); [].forEach.call(d.querySelectorAll('b,strong,.rs,.k3'), function (b) { nums(b.textContent).forEach(function (n) { out.push(n.v); }); });
-    if (!out.length) nums(txt).forEach(function (n) { out.push(n.v); });
+    var d = el('div', '', html); [].forEach.call(d.querySelectorAll('b,strong,.rs,.k3'), function (b) { if (/^\s*\(?\w{1,3}\)\s*$/.test(b.textContent)) return; nums(b.textContent).forEach(function (n) { out.push(n.v); }); });
+    var V = A.values(html); // 2/3 in the solution is the value 0.6667, not a 2 and a 3
+    if (!out.length) nums(V.list.length ? V.rest : txt).forEach(function (n) { out.push(n.v); });
+    V.list.forEach(function (v) { if (!out.some(function (w) { return near(w, v); })) out.push(v); });
     return out.filter(function (v, i) { return out.indexOf(v) === i; });
   }
+  /* 0.67 for 2/3: rounded to two decimals or more, with at least two digits that count */
+  function short(a, b) { var m = /^-?(\d*)\.(\d{2,4})$/.exec(String(a)); return !!m && (m[1] + m[2]).replace(/^0+/, '').length > 1 && Math.abs(a - b) <= 0.5001 * Math.pow(10, -m[2].length); }
   function hit(v, list) { for (var i = 0; i < list.length; i++) { var w = list[i]; if (near(v, w) || near(v * 100, w) || (Math.abs(w) >= 1 && near(v, w * 100))) return true; } return false; }
   function pattern(v, targets) {
     for (var i = 0; i < targets.length; i++) {
@@ -115,7 +119,7 @@
       var ln = row[0], i = row[1], kf = formula(ln); if (kf >= 0) { res.any = true; if (kf > res.reached) { res.reached = kf; cand = []; } }
       var okEq = false, parts = ln.replace(/^[a-z]\s*[).]\s+|^\d+\s*[).]\s+/i, '').split(/\s*(?:=|≈|→)\s*/), prev = null;
       parts.forEach(function (p) {
-        var v = value(p); if (v == null) v = value(p.replace(/[a-zA-ZÀ-ÿ_.]+\s*$/, '')); if (v == null) { prev = null; return; }
+        var v = parts.length > 1 && /^\s*[a-z]\s*$/i.test(p) ? null : value(p); if (v == null) v = value(p.replace(/[a-zA-ZÀ-ÿ_.]+\s*$/, '')); if (v == null) { prev = null; return; }
         if (prev != null && !res.slip && !near(prev.v, v, Math.max(Math.abs(prev.v) * 0.006, roundOf(p))) && !near(prev.v * 100, v, Math.abs(v) * 0.006)) res.slip = { line: i + 1, a: prev.s, b: p.trim(), v: prev.v }; else if (prev != null) okEq = true;
         prev = { v: v, s: p.trim() };
       });
@@ -123,11 +127,11 @@
       var v = prev.v, k = stepOf(v), okFin = hit(v, fin);
       if (k < 0 && okFin) k = R.length - 1;
       if (k >= 0) { res.any = true; if (k > res.reached) { res.reached = k; cand = []; } }
-      else if (!hit(v, given) && !(Number.isInteger(v) && Math.abs(v) <= 3)) cand.push({ line: i + 1, v: v, sure: !okEq });
+      else if (!hit(v, given) && !(Number.isInteger(v) && Math.abs(v) <= 3)) cand.push({ line: i + 1, v: v, s: prev.s, sure: !okEq });
     });
     // a value the solution does not show only counts when nothing later agrees again; a correct extra calculation comes last
     res.bad = cand.filter(function (c) { return c.sure; })[0] || (res.reached < steps.length - 1 ? cand[0] : null) || null;
-    if (res.slip && (!res.bad || res.slip.line <= res.bad.line)) res.bad = { line: res.slip.line, v: res.slip.v, slip: true };
+    if (res.slip && (!res.bad || res.slip.line <= res.bad.line)) res.bad = { line: res.slip.line, v: res.slip.v, s: '', slip: true };
     if (res.bad && !res.bad.slip) {
       var next = Math.min(res.reached + 1, Math.max(steps.length - 1, 0));
       res.step = next; res.hint = pattern(res.bad.v, (R[next] || []).concat(fin));
@@ -145,7 +149,7 @@
     if (r.bad && !r.bad.slip) {
       if (r.reached >= 0) h += '<p>' + (r.reached === 0 ? t('pr_ok_1') : t('pr_ok_upto', r.reached + 1)) + '</p>';
       h += '<p class="hp-bad">' + (r.any || steps.length > 1 ? t('pr_starts', r.step + 1, stepName(steps, r.step)) : t('pr_nostep', stepName(steps, 0))) + '</p>';
-      h += '<p>' + t('pr_starts_line', r.bad.line, '<b class="hp-m">' + fmt(r.bad.v) + '</b>') + (r.hint ? ' ' + r.hint : '') + '</p>';
+      h += '<p>' + t('pr_starts_line', r.bad.line, '<b class="hp-m">' + (/^[-−]?[\d\s.,'’%]*$/.test(r.bad.s) ? fmt(r.bad.v) : esc(r.bad.s)) + '</b>') + (r.hint ? ' ' + r.hint : '') + '</p>';
     } else if (r.slip) { if (r.reached >= 0 && r.reached < steps.length - 1) h += '<p>' + (r.reached === 0 ? t('pr_ok_1') : t('pr_ok_upto', r.reached + 1)) + ' ' + t('pr_starts', r.step + 1, stepName(steps, r.step)) + '</p>'; }
     else if (r.done) h += '<p class="hp-good">' + t('pr_all_steps') + '</p>';
     else if (r.any) h += '<p class="hp-good">' + t('pr_all_steps') + '</p><p>' + t('pr_stop', r.reached + 1, stepName(steps, r.reached + 1)) + '</p>';
@@ -186,6 +190,36 @@
   function item(id) { return S.a[id] || (S.a[id] = {}); }
   function setItem(id, o) { var x = item(id); for (var k in o) x[k] = o[k]; x.t = Date.now(); keep(); }
 
+  /* ---------- writing equations: a row of maths keys, and what was typed shown as maths ---------- */
+  var KEYS = [['frac', '<span class="hp-fr"><span>a</span><span>b</span></span>', '(', ')/(', ')'], ['pow', '<i>x</i><sup>n</sup>', '', '^(', ')'], ['sqrt', '√<span class="hp-rt"><i>x</i></span>', 'sqrt(', '', ')'], ['sub', '<i>x</i><sub>1</sub>', '', '_', ''], ['paren', '( )', '(', '', ')'], ['mul', '×', '', '*', ''], ['eq', '=', '', ' = ', ''], ['approx', '≈', '', ' ≈ ', ''], ['prime', '<i>f</i> ′', '', "'", ''], ['ln', 'ln', 'ln(', '', ')'], ['exp', '<i>e</i><sup>x</sup>', 'e^(', '', ')'], ['lambda', 'λ', '', 'λ', '']];
+  function keys(fields) {
+    var b = el('div', 'hp-keysbar'), last = fields[fields.length - 1]; b.setAttribute('role', 'group'); b.setAttribute('aria-label', t('mk_bar'));
+    [].forEach.call(fields, function (f) { f.addEventListener('focus', function () { last = f; }); });
+    KEYS.forEach(function (k) {
+      var x = btn('hp-key', ''); x.innerHTML = k[1]; x.setAttribute('aria-label', t('mk_' + k[0])); x.title = t('mk_' + k[0]); x.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      x.onclick = function () {
+        var v = last.value, a = last.selectionStart, z = last.selectionEnd, sel = v.slice(a, z), ins, at;
+        if (k[2] && k[3]) { ins = k[2] + sel + k[3] + k[4]; at = sel ? (k[2] + sel + k[3]).length : k[2].length; } // fraction
+        else if (k[2]) { ins = k[2] + sel + k[4]; at = sel ? ins.length : k[2].length; }
+        else { ins = sel + k[3] + k[4]; at = (sel + k[3]).length; }
+        last.focus(); last.setRangeText(ins, a, z, 'end'); last.setSelectionRange(a + at, a + at); last.dispatchEvent(new Event('input', { bubbles: true }));
+      }; b.appendChild(x);
+    }); return b;
+  }
+  function look(f) {
+    var p = el('div', 'hp-pv'), wait = null; p.hidden = true; p.setAttribute('role', 'group'); p.setAttribute('aria-label', t('mk_seen')); f.insertAdjacentElement('afterend', p);
+    function draw() {
+      var h = ''; f.value.slice(0, 6000).split('\n').forEach(function (ln) {
+        var l = A.split(clean(ln)); if (!l.length) return; var o = '';
+        l.forEach(function (c) { var v = null; try { v = A.preview(c); } catch (e) {} if (!v || v.state === 'words') return;
+          var m = v.state === 'true' ? '<b class="ok">✓ ' + t('mk_true') + '</b>' : v.state === 'always' ? '<b class="ok">✓ ' + t('mk_always') + '</b>' : v.state === 'false' ? '<b class="no">✕ ' + t('mk_false', fmt(v.value)) + '</b>' : v.state === 'differ' ? '<b class="no">✕ ' + t('mk_differ') + '</b>' : '';
+          o += '<span class="hp-eq">' + (v.html ? '<span class="hp-mt">' + v.html + '</span>' : '<span class="hp-open"><span class="hp-m">' + esc(c) + '</span> · ' + t('mk_open') + '</span>') + m + '</span>'; });
+        if (o) h += '<div>' + o + '</div>';
+      }); p.innerHTML = h; p.hidden = !h;
+    }
+    f.addEventListener('input', function () { clearTimeout(wait); wait = setTimeout(draw, 180); }); f.hpDraw = draw; setTimeout(draw, 0);
+  }
+
   /* ---------- the answer box ----------
      o: {id, q, steps, fin, final (show the "your answer" field), targets, sec:[id,title], mistake (srs item id), compact} */
   function box(host, o) {
@@ -193,11 +227,12 @@
     w.innerHTML = '<label class="hp-l" for="hpw' + n + '">' + t('pr_work') + '</label><textarea id="hpw' + n + '" class="hp-work" rows="4" spellcheck="false" autocapitalize="off" placeholder="' + esc(t('pr_work_hint')) + '"></textarea>' +
       (o.final ? '<label class="hp-l" for="hpf' + n + '">' + t('pr_final') + '</label><textarea id="hpf' + n + '" class="hp-final" rows="1" spellcheck="false" placeholder="' + esc(t('pr_final_hint')) + '" aria-describedby="hph' + n + '"></textarea><p class="hp-small hp-how" id="hph' + n + '">' + t('pr_type_hint') + '</p>' : '') +
       '<div class="hp-row"></div><div class="hp-photo" hidden></div><div class="hp-fb" role="status" aria-live="polite"></div>';
+    var all = (o.q || '') + (o.fin || '') + (o.steps || []).join(' '); if (/class="(m|mx|eq|fx)"|\d\s*[×÷=]|[=≈]\s*-?\d/.test(all)) w.insertBefore(keys(w.querySelectorAll('textarea')), w.firstChild); [].forEach.call(w.querySelectorAll('textarea'), look);
     var work = w.querySelector('.hp-work'), fin = w.querySelector('.hp-final'), row = w.querySelector('.hp-row'), fb = w.querySelector('.hp-fb'), ph = w.querySelector('.hp-photo');
     work.value = st.w || ''; if (fin) fin.value = st.v || '';
     function grow(x) { x.style.height = 'auto'; x.style.height = Math.max(x.scrollHeight + 2, x === work ? 96 : 44) + 'px'; }
     [work, fin].forEach(function (x) { if (!x) return; x.addEventListener('input', function () { grow(x); var d = {}; d[x === work ? 'w' : 'v'] = x.value.slice(0, 6000); setItem(o.id, d); }); });
-    D.addEventListener('hec-ans', function () { var s = item(o.id); if (!w.contains(D.activeElement)) { work.value = s.w || ''; if (fin) fin.value = s.v || ''; } });
+    D.addEventListener('hec-ans', function () { var s = item(o.id); if (!w.contains(D.activeElement)) { work.value = s.w || ''; if (fin) fin.value = s.v || ''; [work, fin].forEach(function (x) { if (x && x.hpDraw) x.hpDraw(); }); } });
     var go = btn('btn hp-go', t(o.final ? 'pr_check' : 'pr_find')); row.appendChild(go);
     var file = el('input'); file.type = 'file'; file.accept = 'image/*'; file.className = 'hp-file'; file.id = 'hpp' + n; file.setAttribute('aria-label', t('pr_photo'));
     var fl = el('label', 'btn sec2 hp-cam', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>' + t('pr_photo') + '</span>'); fl.htmlFor = file.id;
@@ -231,9 +266,11 @@
       var got = nums(F).map(function (x) { return x.v; }), fv = value(F); if (fv != null) got.push(fv);
       F.split('\n').forEach(function (l) { A.split(clean(l)).forEach(function (c) { A.numbers(c).forEach(function (v) { got.push(v); }); }); });
       if (!want.length || (!got.length && words(F).length)) { textCheck(F || W, r); return; }
-      var okn = want.filter(function (v) { return got.some(function (g) { return near(g, v) || near(g * 100, v) || near(g, v * 100, Math.abs(v) * 0.4); }); }).length;
+      var okn = want.filter(function (v) { return got.some(function (g) { return near(g, v) || near(g * 100, v) || near(g, v * 100, Math.abs(v) * 0.4) || short(g, v) || short(v, g); }); }).length;
       if (okn === want.length) { setItem(o.id, { ok: 1 }); show('good', '<p class="hp-good"><b>' + t('pr_right_all') + '</b></p>' + (r.slip ? report(r, []) : '')); return; }
-      var h = '<p class="hp-bad"><b>' + (okn ? t('pr_part', okn, want.length) : t('pr_wrong')) + '</b>', extra = got.filter(function (g) { return !hit(g, want) && !hit(g, r.fin); });
+      var Q = A.equations({ fin: o.fin, steps: o.steps || [], text: F }); // the equation is right, the number is not there yet
+      if (Q.length && (!okn || Q.length === A.split(clean(F)).length)) { setItem(o.id, { ok: 0 }); show('info', '<p class="hp-good"><b>' + t('pr_eq_right', Q.map(function (c) { return '<span class="hp-m">' + esc(c.raw) + '</span>'; }).join(', ')) + '</b></p>'); differently(F); return; }
+      var h = '<p class="hp-bad"><b>' + (okn ? t('pr_part', okn, want.length) : t('pr_wrong')) + '</b>', extra = got.filter(function (g) { return !hit(g, want) && !hit(g, r.fin) && !want.some(function (v) { return short(g, v) || short(v, g); }); });
       if (okn && !extra.length) { h += ' ' + (want.length - okn === 1 ? t('pr_missing_1') : t('pr_missing', want.length - okn)) + '</p>'; show('info', h + (W ? report(r, o.steps || []) : '')); setItem(o.id, { ok: 0 }); return; }
       h += '</p>';
       var g = extra[0], k = -1; if (g != null) for (var i = 0; i < r.R.length; i++) if (hit(g, r.R[i])) k = i;
@@ -244,6 +281,8 @@
     /* answers with letters (MRS = a/b): answers.js says which results fit, however they are written */
     function formulas(G, F) {
       var m = function (c) { return '<span class="hp-m">' + esc(c.raw) + '</span>'; }, h = '', pw = G.power ? '<p class="hp-small">' + t('pr_power') + '</p>' : '';
+      if (G.right.length && !G.ok && !G.wrong.length) { show('info', '<p class="hp-good"><b>' + t('pr_eq_right', G.right.map(m).join(', ')) + '</b></p>'); differently(F); return; }
+      if (G.right.length) h += '<p class="hp-good">' + t('pr_eq_ok', G.right.slice(0, 4).map(m).join(', ')) + '</p>';
       if (!G.claims || (!G.ok && !G.wrong.length)) { textCheck(F, null, G.unread.length ? t('pr_unread', G.unread.map(m).join(', ')) + ' ' + t('pr_type_hint') : ''); return; }
       if (G.wrong.length) h += '<p>' + t('pr_look') + '</p><ul class="hp-look">' + G.wrong.slice(0, 6).map(function (c) { return '<li>' + (c.item ? esc(c.item) + ') ' : '') + m(c) + '</li>'; }).join('') + '</ul>';
       if (G.unread.length) h += '<p>' + t('pr_unread', G.unread.slice(0, 4).map(m).join(', ')) + ' ' + t('pr_type_hint') + '</p>';
@@ -450,7 +489,7 @@
         var lb = el('label', '', f.l || t('pr_final')); lb.htmlFor = id; d.appendChild(lb); var w = el('span', 'hp-in'), inp2;
         if (f.t === 'o') { inp2 = el('select'); inp2.innerHTML = '<option value="">' + t('pp_choose') + '</option>' + f.o.map(function (op, k) { return '<option value="' + k + '">' + esc(op) + '</option>'; }).join(''); if (A[j] != null) inp2.value = A[j]; inp2.onchange = function () { A[j] = inp2.value; touched(); }; }
         else { inp2 = el('input'); inp2.type = 'text'; inp2.autocomplete = 'off'; inp2.spellcheck = false; if (f.t === 'n') inp2.inputMode = 'text'; else inp2.placeholder = t('pp_x_hint'); inp2.value = A[j] || ''; inp2.oninput = function () { A[j] = inp2.value; touched(); }; inp2.onkeydown = function (e) { if (e.key === 'Enter' && !run.timed) mark(false); }; }
-        inp2.id = id; w.appendChild(inp2); d.appendChild(w); d.appendChild(el('span', 'hp-v'));
+        inp2.id = id; w.appendChild(inp2); d.appendChild(w); d.appendChild(el('span', 'hp-v')); if (f.t === 'x') { w.insertBefore(keys([inp2]), inp2); look(inp2); }
       }
       fs.appendChild(d);
     });
@@ -519,6 +558,8 @@
     '.hp-box textarea,.hp-in input,.hp-in select,.hp-pick select{width:100%;box-sizing:border-box;font:16px/1.5 var(--sans,system-ui);color:var(--fg);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;margin:0 0 12px;resize:vertical}',
     '.hp-box textarea:focus-visible,.hp-in input:focus-visible,.hp-in select:focus-visible,.hp-pick select:focus-visible,.hp-more:focus-visible,.hp-file:focus-visible+.hp-cam{outline:2px solid var(--acc);outline-offset:2px}',
     '.hp-box ::placeholder,.hp-in ::placeholder{color:var(--fg3,var(--fg2));opacity:1}',
+    '.hp-keysbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.hp-key{min-width:44px;min-height:44px;padding:4px 8px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--fg);font:17px/1.1 var(--math,serif);cursor:pointer}.hp-key:hover{border-color:var(--acc);background:var(--accbg)}.hp-key:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.hp-key .hp-fr{font-size:14px}.hp-in .hp-keysbar{margin:0 0 8px}.hp-in .hp-pv{margin:8px 0 0}',
+    '.hp-fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.25}.hp-fr>span{padding:0 4px}.hp-fr>span:first-child{border-bottom:1px solid currentColor}.hp-rt{border-top:1px solid currentColor;padding:1px 2px 0}.hp-pv{margin:-4px 0 12px;padding:8px 12px;border:1px dashed var(--line);border-radius:10px;overflow-x:auto;color:var(--fg)}.hp-pv[hidden]{display:none}.hp-pv>div{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;min-height:32px}.hp-eq{display:inline-flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.hp-mt{font:19px/1.5 var(--math,serif);white-space:nowrap}.hp-mt sub,.hp-mt sup,.hp-key sub,.hp-key sup{font-size:.72em;line-height:0}.hp-rel{margin:0 .35em}.hp-eq b{font:700 14px/1.4 var(--sans,system-ui)}.hp-eq .ok{color:var(--green)}.hp-eq .no{color:var(--red)}.hp-open{font-size:14px;color:var(--fg2)}',
     '.hp-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.hp-row .btn,.hp-papers .btn,.hp-walk>.btn{min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 15px/1.2 var(--sans,system-ui);border-radius:10px;padding:9px 16px;cursor:pointer;border:1px solid var(--acc);background:var(--acc);color:var(--card);margin:0;text-decoration:none}',
     '.hp-row .btn.sec2,.hp-papers .btn.sec2,.hp-walk>.btn.sec2{background:var(--card);color:var(--acc);border-color:var(--acc)}.hp-row .btn[aria-pressed=true]{background:var(--accbg)}.hp-row .btn[hidden],.hp-papers .btn[hidden]{display:none}',
     '.hp-row .btn:hover,.hp-papers .btn:hover{filter:brightness(1.06)}.hp-row .btn.sec2:hover,.hp-papers .btn.sec2:hover{background:var(--accbg);filter:none}.hp-row .btn:focus-visible,.hp-papers .btn:focus-visible{outline:2px solid var(--fg);outline-offset:2px}',

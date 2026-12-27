@@ -185,12 +185,13 @@
     }).forEach(function (s) {
       s = s.trim(); if (!s) return;
       if (/[<>≤≥≠]/.test(s)) { out.push({ raw: s, skip: 1 }); return; }
-      var parts = s.split(/[=≈]/).map(function (x) { return x.trim(); }), lab = null; if (typed && parts.length > 1) parts[0] = parts[0].replace(/^([A-Za-zÀ-ÿ']{2,}:?\s+)+(?=\|?\(?[A-Za-zα-ωΑ-Ω][^\s]*$)/, ''); // "so MRS = …"
+      var parts = s.split(/[=≈]/).map(function (x) { return x.trim(); }), lab = null, eq = null; if (typed && parts.length > 1) parts[0] = parts[0].replace(/^([A-Za-zÀ-ÿ']{2,}:?\s+)+(?=\|?\(?[A-Za-zα-ωΑ-Ω][^\s]*$)/, ''); // "so MRS = …"
       var tl = /^\(([^(),]+),([^(),]+)\)$/.exec(parts[0]), tv = parts.length === 2 && /^\((.+),(.+)\)/.exec(parts[1]);
       if (tl && tv) { out.push({ raw: s, lab: label(tl[1]), ex: [tv[1]] }); out.push({ raw: s, lab: label(tl[2]), ex: [tv[2]] }); return; }
+      if (typed && parts.length > 1 && parts[0] && parts[parts.length - 1]) eq = [parts[0], parts[parts.length - 1]];
       if (parts.length > 1 && LABEL.test(parts[0])) lab = label(parts.shift());
-      else if (parts.length > 1 && +parts[parts.length - 1] === 0) { out.push({ raw: s, skip: 1 }); return; } // an equation, not a result
-      out.push({ raw: s, lab: lab, ex: parts.filter(Boolean) });
+      else if (parts.length > 1 && +parts[parts.length - 1] === 0) { out.push({ raw: s, skip: eq ? 0 : 1, ex: [], eq: eq }); return; } // an equation, not a result
+      out.push({ raw: s, lab: lab, ex: parts.filter(Boolean), eq: eq });
     });
     return out;
   }
@@ -234,7 +235,7 @@
           if (c.skip) return; var fs = [], raws = [], last = null;
           c.ex.forEach(function (e) { var x = noConst(e.replace(/[.;:!]+\s*$/, '')), r = readings(x, known), n = 0; while (!r.length && /\s[A-Za-zÀ-ÿ(]{2,}\S*\s*$/.test(x) && n++ < 8) { x = x.replace(/\s+\S+\s*$/, ''); r = readings(noConst(x), known); }
             n = 0; if (!r.length) x = e; while (!r.length && /^\s*[A-Za-zÀ-ÿ]{2,}:?\s+\S/.test(x) && n++ < 6) { x = x.replace(/^\s*\S+\s+/, ''); r = readings(x.replace(/[.;:!]+\s*$/, ''), known); } raws.push(x); fs = fs.concat(r); if (r.length) last = r; });
-          out.push({ item: s[0], line: li + 1, lab: c.lab, f: fs, last: last, raws: raws, raw: c.raw });
+          out.push({ item: s[0], line: li + 1, lab: c.lab, f: fs, last: last, raws: raws, raw: c.raw, eq: c.eq ? c.eq.map(function (e) { return readings(e, known); }) : null });
         });
       });
     }); return out;
@@ -259,10 +260,35 @@
     if (lab.length) T = lab; else T = T.filter(function (t) { return !(T.length > 1 && /^\s*[A-Za-z](_\{[^}]*\})?\s*$/.test(t.src)); });
     return T.some(function (t) { return t.f.some(function (f) { return f.vars.length; }); }) ? T : [];
   }
+  /* An equation is right when it is true with the values of the solution: 3p₁x₁ = R is true for x₁ = R/(3p₁), 2x + 1 = 7 for x = 3.
+     subs: results "name = formula" to put in. 1 true, 0 false, -1 cannot tell (none of the names is in it, or it is always true) */
+  function holds(eq, subs, known) {
+    if (!eq || !eq[0].length || !eq[1].length) return -1; var out = -1;
+    var L = subs.filter(function (x) { return x.lab && known[x.lab] && x.f[0].vars.indexOf(known[x.lab]) < 0; }).map(function (x) { return { v: known[x.lab], f: x.f[x.f.length - 1], d: x.f.some(function (g) { return decimals(g.src); }) }; });
+    eq[0].forEach(function (a) { eq[1].forEach(function (b) {
+      if (out === 1) return; var vars = a.vars.concat(b.vars), n = 0, good = 0, plain = 0; if (!L.some(function (x) { return vars.indexOf(x.v) >= 0; })) return;
+      L.forEach(function (x) { vars = vars.concat(x.f.vars); }); vars = vars.filter(function (v, i) { return vars.indexOf(v) === i; });
+      for (var k = 0; k < 9; k++) {
+        var E = env(vars, k), u = a(E), v = b(E); if (isFinite(u) && isFinite(v) && Math.abs(u - v) <= 1e-6 * Math.max(Math.abs(u), Math.abs(v))) plain++;
+        for (var q = 0; q < 3; q++) L.forEach(function (x) { E[x.v] = x.f(E); }); u = a(E); v = b(E); if (!isFinite(u) || !isFinite(v)) continue; n++;
+        var big = Math.max(Math.abs(u), Math.abs(v), 1e-9); if (Math.abs(v) < 1e-9 || Math.abs(u) < 1e-9) big = size(Math.abs(v) < 1e-9 ? a : b, E); if (Math.abs(u - v) <= big * (L.some(function (x) { return x.d; }) || decimals(a.src + b.src) ? 0.006 : 1e-6)) good++;
+      }
+      if (plain > 6 || !n) return; out = good === n ? 1 : 0;
+    }); }); return out;
+  }
+  /* how large the terms of "… = 0" are: the same formula with every variable a little larger */
+  function size(f, E) { var m = 1e-9; f.vars.forEach(function (v) { var o = E[v]; E[v] = o * 2 || 1; var y = f(E); if (isFinite(y)) m = Math.max(m, Math.abs(y)); E[v] = o; }); return m; }
+  function allSubs(S) { var one = S.fin.concat.apply(S.fin, S.steps).filter(function (x) { return x.lab; }).map(function (x) { return [x]; }), seen = {}, all = S.fin.filter(function (x) { return x.lab && !seen[x.lab] && (seen[x.lab] = 1); }); return [all].concat(one).filter(function (l) { return l.length; }); }
+  function eqRight(c, S) { return allSubs(S).some(function (l) { return holds(c.eq, l, S.known) === 1; }); }
+  /* for answers that are numbers: the typed equations that are true at the solution */
+  function equations(o) {
+    var S = solve(o); return typedClaims(o.text, S.known).filter(function (c) { var hv = c.eq && c.eq[0].concat(c.eq[1]).some(hasVar); return hv && !(c.lab && c.last && !c.last.some(hasVar)) && eqRight(c, S); });
+  }
+
   function grade(o) {
     var S = solve(o), T = targetsOf(S); if (!T.length) return null;
     var C = typedClaims(o.text, S.known), sign = /absolute value|absolute terms|valeurs? absolues?/i.test((o.q || '') + (o.fin || '')) || T.some(function (t) { return t.abs; });
-    var all = S.steps.reduce(function (a, b) { return a.concat(b); }, []).concat(S.fin), tl = T.map(function (t) { return t.lab; }), res = { n: T.length, ok: 0, wrong: [], unread: [], missing: [], power: false, words: false, claims: C.length };
+    var all = S.steps.reduce(function (a, b) { return a.concat(b); }, []).concat(S.fin), tl = T.map(function (t) { return t.lab; }), res = { n: T.length, ok: 0, right: [], wrong: [], unread: [], missing: [], power: false, words: false, claims: C.length };
     var nums = C.map(function (c) { return c.item; }).filter(function (x) { return /^\d+$/.test(x || ''); }), listed = !T.some(function (t) { return t.lab || t.item; }) && nums.length && Math.max.apply(null, nums) <= T.length;
     function twice(l) { return tl.filter(function (x) { return x === l; }).length > 1; }
     var used = [], loose = [];
@@ -273,10 +299,18 @@
         if (ci && ti && (/\d/.test(ci) === /\d/.test(ti)) && ci !== ti && (!t.lab || twice(t.lab))) return;
         var r = fits(c, t, sign && (!t.lab || t.abs || t.lab === 'MRS' || t.lab === 'MRTS')); if (r) { best = best === 1 ? 1 : r; used[j] = 1; }
       });
+      if (!best && t.lab && t.f.some(hasVar)) C.forEach(function (c, j) { // the same result, not solved for the name: 3p1*x1 = R
+        if (!best && c.eq && !(c.item && t.item && c.item !== t.item) && holds(c.eq, [t], S.known) === 1) { best = 1; used[j] = 1; }
+      });
       if (best) res.ok++; else res.missing.push(t); if (best === 2) res.power = true;
     });
     C.forEach(function (c, j) {
       if (used[j]) return;
+      if (c.eq && !c.lab) { // an equation: true with the solution, or not
+        if (!c.eq[0].length || !c.eq[1].length) { res.unread.push(c); return; }
+        if (c.eq[0].concat(c.eq[1]).some(hasVar)) { if (eqRight(c, S)) res.right.push(c); else if (!o.working && holds(c.eq, allSubs(S)[0] || [], S.known) === 0) res.wrong.push(c); return; }
+      }
+      if (c.lab && c.eq && !all.some(function (x) { return x.lab === c.lab; }) && eqRight(c, S)) { res.right.push(c); return; }
       var peers = c.lab ? all.filter(function (x) { return x.lab === c.lab && !(c.item && x.item && /\d/.test(c.item) === /\d/.test(x.item) && c.item !== x.item); }) : [];
       if (!c.f.length) { var lp = peers.concat(c.lab ? [] : all).some(function (x) { return fits(c, x, false); }); if (lp) res.power = true; else if (/[\d=^\/*+()]/.test(c.raw)) res.unread.push(c); else res.words = true; return; }
       if (peers.length) { if (!c.f.some(hasVar) && !peers.some(function (x) { return x.f.some(function (f) { return !hasVar(f); }); })) return; // CM = 12: the value of a formula at one point
@@ -317,10 +351,69 @@
     var known = {}; vars.forEach(function (v) { known[v] = v; }); var s = noUnit(clean(src)).replace(/^.*[=≈]/, '');
     return readings(s, known);
   }
+  /* numbers a piece of the solution arrives at when they are written as a formula: 2/3, √2, 5·ln 3 */
+  function values(html) {
+    var p = pieces(html), out = [], rest = p.text; p.list.forEach(function (x) {
+      chains(clean(x.src), false).forEach(function (c) {
+        if (c.skip) return; var v = null; c.ex.forEach(function (e) { if (e.indexOf(BAD) >= 0) return; var f = read(e, {}, {}); if (f && isFinite(f({}))) v = [f({}), e]; });
+        if (!v) return; if (/^-?[\d.\s%]+$/.test(v[1])) rest += ' ; ' + v[1]; else if (!out.some(function (w) { return Math.abs(w - v[0]) <= 0.004 * Math.abs(w); })) out.push(v[0]);
+      });
+    }); return { list: out, rest: rest };
+  }
+
+  /* ---------- the typed line as it is read: {html, state, value} ----------
+     state: '' (nothing to say), 'true', 'false' (value: what the left side gives), 'always', 'open' (not finished) */
+  function own(s) { var k = {}, m, re = /([A-Za-zα-ωΑ-Ω])(?:_\{?([A-Za-z0-9]+)\}?|(\d+))?('*)/g; s = s.replace(/ln|log|exp|sqrt|racine|abs/gi, ' '); while ((m = re.exec(s))) { if (m[1] === 'e' && !m[2] && !m[3]) continue; var b = m[2] || m[3] || ''; k[m[1] + b + m[4]] = m[1] + m[4] + (b ? '_' + b : ''); } return k; }
+  function preview(line) {
+    var s = clean(line).replace(/^\s*\(?([a-h]|\d{1,2})\)\s*(?![-+*\/^=\s])/, ''); if (!/[=≈+*\/^√<>]|sqrt|ln|_|\d-|[a-z]\d/.test(s)) return null;
+    var known = own(s), parts = s.split(/([=≈])/), h = '', bad = false;
+    parts.forEach(function (p, i) { if (i % 2) { h += '<span class="hp-rel">' + p + '</span>'; return; } var x = draw(noUnit(p)); if (x == null) bad = true; else h += x; });
+    if (bad) return { html: '', state: /[A-Za-zÀ-ÿ]{4,}/.test(s.replace(/sqrt|racine/g, '')) ? 'words' : 'open' };
+    var ps = parts.filter(function (_, i) { return i % 2 === 0; }), lab = ps.length > 1 && LABEL.test(ps[0]) && own(ps[0]) && /[A-Za-zα-ω]/.test(ps[0]), R = (lab ? ps.slice(1) : ps).map(function (p) { return readings(noUnit(p), known); }), st = '', val = null;
+    for (var i = 1; i < R.length; i++) {
+      var a = R[i - 1], b = R[i]; if (!a.length || !b.length) continue;
+      var eq = a.some(function (x) { return b.some(function (y) { return same(x, y) || same(y, x) || rounded(x, y) || rounded(y, x); }); }), hv = a.concat(b).some(hasVar);
+      if (!hv) { if (!eq) { st = 'false'; val = a[0]({}); break; } st = st || 'true'; }
+      else if (eq) st = st || 'always'; else if (lab && a.some(hasVar) && b.some(hasVar)) { st = 'differ'; break; }
+    }
+    return { html: h, state: st, value: val };
+  }
+  function rounded(x, y) { if (x.vars.length || y.vars.length) return false; var d = decimals(y.src); return d > 0 && /^\s*-?\s*[\d.]+\s*%?\s*$/.test(y.src) && Math.abs(x({}) - y({})) <= 0.5001 * Math.pow(10, -d) * (/%/.test(y.src) ? 0.01 : 1); }
+  /* a small typesetter: fractions, powers, roots, indices. null when the formula is not finished */
+  function draw(s) {
+    s = s.trim(); if (!s) return null; if (/[A-Za-zÀ-ÿ]{4,}/.test(s.replace(/sqrt|racine/gi, ''))) return null;
+    var tk = [], i = 0, m; while (i < s.length) {
+      var r = s.slice(i);
+      if ((m = /^\s+/.exec(r))) { i += m[0].length; continue; }
+      if ((m = /^(\d+(\.\d+)?|\.\d+)/.exec(r))) tk.push({ h: m[0] });
+      else if ((m = /^(sqrt|racine|√)/i.exec(r))) tk.push({ r: 1 });
+      else if ((m = /^(ln|log|exp|abs)/i.exec(r))) tk.push({ f: m[0] });
+      else if ((m = /^([A-Za-zα-ωΑ-Ω])('*)(?:_\{([^{}]*)\}|_([A-Za-z0-9])(\d*)|(\d+))?('*)/.exec(r))) { var sb = m[3] || (m[4] ? m[4] + (m[5] || '') : m[6]) || ''; tk.push({ h: '<i>' + m[1] + '</i>' + (m[2] || m[6 + 1] || '').replace(/'/g, '′') + (sb ? '<sub>' + sb.replace(/[<>&]/g, '') + '</sub>' : '') }); }
+      else if ((m = /^[-+*\/^()%|∞,]/.exec(r))) tk.push({ o: m[0] }); else return null;
+      i += m[0].length;
+    }
+    var p = 0, bad = false; function is(o) { return tk[p] && tk[p].o === o; }
+    function sum() { var h = ''; if (is('-') || is('+')) h += tk[p++].o === '-' ? '−' : '+'; h += prod(); while (is('+') || is('-') || is(',')) { var o = tk[p++].o; h += o === ',' ? ', ' : ' ' + (o === '-' ? '−' : '+') + ' '; h += prod(); } return h; }
+    function go() { var k = tk[p]; return k && (k.h || k.r || k.f || k.o === '(' || k.o === '|' && !bar || k.o === '∞'); }
+    var bar = false;
+    function prod() { var a = pw(); for (;;) { if (is('*')) { p++; if (!tk[p] || is('+') || is(')')) { a.h += '*'; continue; } var b = sg(); a = { h: a.h + ' · ' + b.h }; } else if (is('/')) { p++; var c = sg(), cut = a.h.lastIndexOf('\u0003'); a = { h: a.h.slice(0, cut + 1) + '<span class="hp-fr"><span>' + peel(cut >= 0 ? a.h.slice(cut + 1) : a.in || a.h) + '</span><span>' + peel(c.in || c.h) + '</span></span>' }; } else if (go()) { var d = pw(); a = { h: a.h + (/<\/i>$/.test(a.h) && /^<i>/.test(d.h) ? '' : ' ') + d.h }; } else return a.h; } }
+    function peel(h) { return h; }
+    function sg() { if (is('-')) { p++; return { h: '−' + sg().h }; } return pw(); }
+    function pw() { var a = at(); while (is('%')) { p++; a = { h: a.h + ' %' }; } if (is('^')) { p++; var b = sg(); a = { h: a.h + '<sup>' + (b.in || b.h) + '</sup>' }; } return a; }
+    function at() {
+      var k = tk[p++]; if (!k) { bad = true; return { h: '' }; } if (k.h) return { h: k.h }; if (k.o === '∞') return { h: '∞' };
+      if (k.o === '(') { var x = sum(); if (is(')')) p++; else bad = true; return { h: '(' + x + ')', in: x }; }
+      if (k.o === '|') { bar = true; var y = sum(); bar = false; if (is('|')) p++; else bad = true; return { h: '|' + y + '|' }; }
+      if (k.r) { var z = at(); return { h: '√<span class="hp-rt">' + (z.in || z.h) + '</span>' }; }
+      if (k.f) { var e = ''; if (is('^')) { p++; var w = at(); e = '<sup>' + (w.in || w.h) + '</sup>'; } var g = pw(); return { h: k.f + e + ' ' + g.h }; }
+      bad = true; return { h: '' };
+    }
+    var out = sum(); return bad || p < tk.length ? null : out;
+  }
   /* a line with several results: "a = 2; b = 3" → ["a = 2", "b = 3"] */
   function split(line) { return chains(line, true).map(function (c) { return c.raw; }); }
 
-  window.HEC_ANSWER = { clean: clean, numbers: numbers, pick: pick, functions: functions, grade: grade, stepFinder: stepFinder, split: split };
+  window.HEC_ANSWER = { clean: clean, numbers: numbers, pick: pick, functions: functions, grade: grade, stepFinder: stepFinder, split: split, values: values, preview: preview, equations: equations };
 
   /* The number fields of the older exercises read only plain numbers (0,25 was read as 25).
      While such a field holds another way to write a number, the page is given the plain number instead. */
