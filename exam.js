@@ -44,7 +44,7 @@
   function fieldOk(f, v) {
     if (v == null || v === '') return false;
     if (f.sel) return String(v) === String(f.a);
-    var x = parseNum(v), a = Number(f.a), tol = Number(f.tol != null && f.tol !== '' ? f.tol : 0.5);
+    var a = Number(f.a), x = window.HEC_ANSWER && isFinite(a) ? HEC_ANSWER.pick(v, a) : parseNum(v), tol = Number(f.tol != null && f.tol !== '' ? f.tol : 0.5);
     if (x == null || isNaN(x) || !isFinite(a)) return String(v).trim().toLowerCase() === String(f.a).trim().toLowerCase();
     return Math.abs(x - a) <= tol + 1e-9;
   }

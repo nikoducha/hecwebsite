@@ -22,17 +22,12 @@
   function srs() { return window.HEC_SRS || null; }
 
   /* ---------- numbers and formulas ---------- */
-  var SP = "[ \\u00a0\\u202f'’]";
-  function clean(s) {
-    s = String(s).replace(/[−–]/g, '-').replace(/[×·∙⋅*]/g, '*').replace(/[÷]/g, '/').replace(/[\u2009]/g, ' ');
-    s = s.replace(new RegExp('(\\d)' + SP + '(?=\\d{3}(?!\\d))', 'g'), '$1');
-    s = s.replace(/\b\d{1,3}(,\d{3})+(?![\d,])/g, function (m) { return m.replace(/,/g, ''); });
-    return s.replace(/(\d),(\d)/g, '$1.$2');
-  }
+  var A = window.HEC_ANSWER; // answers.js: the many ways to type the same answer
+  function clean(s) { return A.clean(s); }
   var FN = { ln: Math.log, log: Math.log, exp: Math.exp, sqrt: Math.sqrt, abs: Math.abs, '√': Math.sqrt, racine: Math.sqrt };
   /* small, safe formula reader: + − × ÷ ^ ( ) %, ln, exp, sqrt, e, π, x, and "2x". Returns function(x) or null. */
   function compile(src) {
-    var s = clean(src).replace(/²/g, '^2').replace(/³/g, '^3').replace(/\bCHF\b|\bfrancs?\b|\bfr\.?(?=\s|$)|[$€]/gi, '').replace(/\[/g, '(').replace(/\]/g, ')').trim();
+    var s = clean(src).replace(/\bCHF\b|\bfrancs?\b|\bfr\.?(?=\s|$)|[$€]/gi, '').replace(/\[/g, '(').replace(/\]/g, ')').trim();
     if (!s || s.length > 400) return null;
     var tk = [], m, re = /\s*(?:(\d+(?:\.\d+)?|\.\d+)|(ln|log|exp|sqrt|racine|abs|pi|π|√|e|x)|([-+*\/^()%]))/iy, i = 0;
     while (i < s.length) { if (/^\s*$/.test(s.slice(i))) break; re.lastIndex = i; m = re.exec(s); if (!m) return null; i = re.lastIndex; tk.push(m[1] != null ? { n: +m[1] } : m[2] != null ? { w: m[2].toLowerCase() } : { o: m[3] }); }
@@ -65,8 +60,8 @@
     f.hasX = tk.some(function (k) { return k.w === 'x'; }); return f;
   }
   function value(src) { var f = compile(src); if (!f || f.hasX) return null; var v = f(0); return isFinite(v) ? v : null; }
-  /* a typed number: "12.5 %" is read as 12.5, because the fields say the unit */
-  function typed(src) { var s = clean(src).replace(/%\s*$/, ''); var v = value(s); return v; }
+  /* a typed number: 1/4, 0,25, 25 %, x = 0.25 …: the reading closest to the target */
+  function typed(src, target) { var v = A.pick(src, target == null ? 0 : target); return v == null || isNaN(v) ? null : v; }
   function near(a, b, tol) { return Math.abs(a - b) <= Math.max(tol || 0, 1e-9 + Math.abs(b) * (tol == null ? 0.004 : 0)); }
   function fmt(v) { var a = Math.abs(v), d = a >= 1000 ? 2 : a >= 1 ? 4 : 6; return (+v.toFixed(d)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, function (m, g, o, s) { return s.indexOf('.') >= 0 && o > s.indexOf('.') ? '' : ' '; }).replace('-', '−'); }
 
@@ -114,7 +109,10 @@
     var given = nums(flat(o.q || '')).map(function (n) { return n.v; });
     var cand = [], res = { lines: lines.length, slip: null, reached: -1, bad: null, any: false };
     var stepOf = function (v) { for (var k = 0; k < R.length; k++) if (R[k].some(function (w) { return near(v, w); }) || hit(v, R[k])) return k; return -1; };
-    lines.forEach(function (ln, i) {
+    var formula = A.stepFinder(steps), rows = [];
+    lines.forEach(function (ln, i) { var l = A.split(clean(ln).replace(/^\s*\(?([a-h]|\d{1,2})\)\s*(?![-+*\/^=\s])/, '')); (l.length ? l : [ln]).forEach(function (x) { rows.push([x, i]); }); });
+    rows.forEach(function (row) {
+      var ln = row[0], i = row[1], kf = formula(ln); if (kf >= 0) { res.any = true; if (kf > res.reached) { res.reached = kf; cand = []; } }
       var okEq = false, parts = ln.replace(/^[a-z]\s*[).]\s+|^\d+\s*[).]\s+/i, '').split(/\s*(?:=|≈|→)\s*/), prev = null;
       parts.forEach(function (p) {
         var v = value(p); if (v == null) v = value(p.replace(/[a-zA-ZÀ-ÿ_.]+\s*$/, '')); if (v == null) { prev = null; return; }
@@ -193,7 +191,7 @@
   function box(host, o) {
     var st = item(o.id), n = ++uidn, w = el('div', 'hp-box');
     w.innerHTML = '<label class="hp-l" for="hpw' + n + '">' + t('pr_work') + '</label><textarea id="hpw' + n + '" class="hp-work" rows="4" spellcheck="false" autocapitalize="off" placeholder="' + esc(t('pr_work_hint')) + '"></textarea>' +
-      (o.final ? '<label class="hp-l" for="hpf' + n + '">' + t('pr_final') + '</label><textarea id="hpf' + n + '" class="hp-final" rows="1" spellcheck="false" placeholder="' + esc(t('pr_final_hint')) + '"></textarea>' : '') +
+      (o.final ? '<label class="hp-l" for="hpf' + n + '">' + t('pr_final') + '</label><textarea id="hpf' + n + '" class="hp-final" rows="1" spellcheck="false" placeholder="' + esc(t('pr_final_hint')) + '" aria-describedby="hph' + n + '"></textarea><p class="hp-small hp-how" id="hph' + n + '">' + t('pr_type_hint') + '</p>' : '') +
       '<div class="hp-row"></div><div class="hp-photo" hidden></div><div class="hp-fb" role="status" aria-live="polite"></div>';
     var work = w.querySelector('.hp-work'), fin = w.querySelector('.hp-final'), row = w.querySelector('.hp-row'), fb = w.querySelector('.hp-fb'), ph = w.querySelector('.hp-photo');
     work.value = st.w || ''; if (fin) fin.value = st.v || '';
@@ -221,6 +219,9 @@
     function check() {
       var W = work.value.trim(), F = fin ? fin.value.trim() : '';
       if (!W && !F) { show('info', '<p>' + t('pr_empty') + '</p>'); (fin || work).focus(); return; }
+      var G = fin ? A.grade({ q: o.q, fin: o.fin, steps: o.steps || [], text: F || W, working: !F }) : null;
+      if (G && F && W && G.missing.length && !G.wrong.length) { var G2 = A.grade({ q: o.q, fin: o.fin, steps: o.steps || [], text: F + '\n' + W }); if (G2.ok > G.ok) G = G2; }
+      if (G) { formulas(G, F || W); return; }
       var r = diagnose({ q: o.q, steps: o.steps || [], fin: o.fin, targets: o.targets, work: W });
       if (!fin) { // the course's own fields already mark the result
         var bad = r.slip || r.bad; show(bad ? 'bad' : 'good', report(r, o.steps || []) + (bad ? links(r.step) + wrong() : '')); return;
@@ -228,24 +229,42 @@
       if (!F && W) { var last = W.split('\n').pop().split(/=|≈/).pop(); F = last; }
       var want = r.fin.filter(function (v) { return !hit(v, r.given) || r.fin.length === 1; }); if (!want.length) want = r.fin;
       var got = nums(F).map(function (x) { return x.v; }), fv = value(F); if (fv != null) got.push(fv);
+      F.split('\n').forEach(function (l) { A.split(clean(l)).forEach(function (c) { A.numbers(c).forEach(function (v) { got.push(v); }); }); });
       if (!want.length || (!got.length && words(F).length)) { textCheck(F || W, r); return; }
       var okn = want.filter(function (v) { return got.some(function (g) { return near(g, v) || near(g * 100, v) || near(g, v * 100, Math.abs(v) * 0.4); }); }).length;
       if (okn === want.length) { setItem(o.id, { ok: 1 }); show('good', '<p class="hp-good"><b>' + t('pr_right_all') + '</b></p>' + (r.slip ? report(r, []) : '')); return; }
-      var h = '<p class="hp-bad"><b>' + (okn ? t('pr_part', okn, want.length) : t('pr_wrong')) + '</b>', extra = got.filter(function (g) { return !hit(g, want); });
+      var h = '<p class="hp-bad"><b>' + (okn ? t('pr_part', okn, want.length) : t('pr_wrong')) + '</b>', extra = got.filter(function (g) { return !hit(g, want) && !hit(g, r.fin); });
       if (okn && !extra.length) { h += ' ' + (want.length - okn === 1 ? t('pr_missing_1') : t('pr_missing', want.length - okn)) + '</p>'; show('info', h + (W ? report(r, o.steps || []) : '')); setItem(o.id, { ok: 0 }); return; }
       h += '</p>';
       var g = extra[0], k = -1; if (g != null) for (var i = 0; i < r.R.length; i++) if (hit(g, r.R[i])) k = i;
       if (g != null) { var p = pattern(g, want); if (p) h += '<p>' + p + '</p>'; else if (k >= 0 && k < r.R.length - 1) h += '<p>' + t('pr_p_step', k + 1) + '</p>'; else if (hit(g, r.given)) h += '<p>' + t('pr_p_given') + '</p>'; }
       h += W ? report(r, o.steps || []) : '<p>' + t('pr_need_work') + '</p>';
-      show('bad', h + links(W ? r.step : null) + wrong());
+      show('bad', h + links(W ? r.step : null) + wrong()); differently(F || W);
     }
-    function textCheck(F, r) {
+    /* answers with letters (MRS = a/b): answers.js says which results fit, however they are written */
+    function formulas(G, F) {
+      var m = function (c) { return '<span class="hp-m">' + esc(c.raw) + '</span>'; }, h = '', pw = G.power ? '<p class="hp-small">' + t('pr_power') + '</p>' : '';
+      if (!G.claims || (!G.ok && !G.wrong.length)) { textCheck(F, null, G.unread.length ? t('pr_unread', G.unread.map(m).join(', ')) + ' ' + t('pr_type_hint') : ''); return; }
+      if (G.wrong.length) h += '<p>' + t('pr_look') + '</p><ul class="hp-look">' + G.wrong.slice(0, 6).map(function (c) { return '<li>' + (c.item ? esc(c.item) + ') ' : '') + m(c) + '</li>'; }).join('') + '</ul>';
+      if (G.unread.length) h += '<p>' + t('pr_unread', G.unread.slice(0, 4).map(m).join(', ')) + ' ' + t('pr_type_hint') + '</p>';
+      if (G.ok === G.n) {
+        if (G.wrong.length) { setItem(o.id, { ok: 0 }); show('info', '<p class="hp-good"><b>' + t('pr_right_all') + '</b></p>' + h + pw); differently(F); return; }
+        if (G.open) { textCheck(F, null, '<b class="hp-good">' + t('pr_formulas_ok') + '</b>' + (G.power ? ' ' + t('pr_power') : '')); return; }
+        setItem(o.id, { ok: 1 }); show('good', '<p class="hp-good"><b>' + t('pr_right_all') + '</b></p>' + h + pw); return;
+      }
+      setItem(o.id, { ok: 0 }); var head = '<p class="' + (G.wrong.length ? 'hp-bad' : 'hp-good') + '"><b>' + (G.ok ? t('pr_part', G.ok, G.n) : t('pr_wrong')) + '</b>' + (G.wrong.length ? '' : ' ' + (G.missing.length === 1 ? t('pr_missing_1') : t('pr_missing', G.missing.length))) + '</p>';
+      if (G.wrong.length) show('bad', head + h + pw + links(null) + wrong()); else show('info', head + h + pw);
+      differently(F);
+    }
+    /* never a dead end: the student can compare with the model answer and decide */
+    function differently(F) { var rw = el('div', 'hp-row'), b = btn('btn sec2', t('pr_differently')); rw.appendChild(b); fb.appendChild(rw); b.onclick = function () { textCheck(F, null, ' '); var y = fb.querySelector('.hp-row .btn'); if (y) y.focus({ preventScroll: true }); }; }
+    function textCheck(F, r, lead) {
       var model = o.fin && words(o.fin).length ? o.fin : (o.steps && o.steps.length ? o.steps.map(function (s) { return s[1]; }).join('') : o.fin || '');
       var mw = words(model).slice(0, 14), low = F.toLowerCase(), have = mw.filter(function (x) { return low.indexOf(x.slice(0, 5)) >= 0; }), miss = mw.filter(function (x) { return have.indexOf(x) < 0; });
-      var h = '<p>' + t('pr_text_cmp') + '</p>' + (have.length ? '<p class="hp-words"><b>' + t('pr_text_have') + '</b> ' + have.map(function (x) { return '<span class="ok">' + esc(x) + '</span>'; }).join(' ') + '</p>' : '') + (miss.length ? '<p class="hp-words"><b>' + t('pr_text_miss') + '</b> ' + miss.slice(0, 8).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(' ') + '</p>' : '') +
-        '<div class="hp-model"><b>' + t('pr_text_model') + '</b><div>' + model + '</div></div><p><b>' + t('pr_text_q') + '</b></p>';
+      var h = lead != null ? (lead.trim() ? '<p>' + lead + '</p>' : '') + '<p>' + t('pr_compare') + '</p>' : '<p>' + t('pr_text_cmp') + '</p>' + (have.length ? '<p class="hp-words"><b>' + t('pr_text_have') + '</b> ' + have.map(function (x) { return '<span class="ok">' + esc(x) + '</span>'; }).join(' ') + '</p>' : '') + (miss.length ? '<p class="hp-words"><b>' + t('pr_text_miss') + '</b> ' + miss.slice(0, 8).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(' ') + '</p>' : '');
+      h += '<div class="hp-model"><b>' + t('pr_text_model') + '</b><div>' + model + '</div></div><p><b>' + t('pr_text_q') + '</b></p>';
       show('info', h); var rw = el('div', 'hp-row'), y = btn('btn', t('pr_yes')), no = btn('btn sec2', t('pr_no')); rw.appendChild(y); rw.appendChild(no); fb.appendChild(rw);
-      y.onclick = function () { setItem(o.id, { ok: 1 }); show('good', '<p class="hp-good"><b>' + t('pr_right') + '</b></p>'); };
+      y.onclick = function () { setItem(o.id, { ok: 1 }); if (o.mistake && srs() && srs().resolveMistake) try { srs().resolveMistake(SLUG, o.mistake); } catch (e) {} show('good', '<p class="hp-good"><b>' + t('pr_right') + '</b></p>'); };
       no.onclick = function () { show('bad', '<p class="hp-bad"><b>' + t('pr_wrong') + '</b></p>' + links(null) + wrong()); };
     }
 
@@ -440,7 +459,7 @@
       if (f.t === 'm') { v = v || []; return v.length === f.a.length && f.a.every(function (k) { return v.indexOf(k) >= 0; }); }
       if (v == null || v === '') return null;
       if (f.t === 'o') return +v === f.a;
-      if (f.t === 'n') { var g = typed(v); if (g == null) return undefined; return Math.abs(g - f.a) <= Math.max(f.tol, 1e-9) * 1.0001; }
+      if (f.t === 'n') { var g = typed(v, f.a); if (g == null) return undefined; return Math.abs(g - f.a) <= Math.max(f.tol, 1e-9) * 1.0001; }
       return sameFn(v, f);
     }
     function mark(all) {
@@ -455,7 +474,7 @@
         if (r === null) { if (all) { d.classList.add('no'); out.textContent = '✕'; } else out.textContent = ''; return; }
         some = true; if (r === undefined) { out.textContent = f.t === 'n' ? t('pp_n_bad') : t('pp_x_bad'); return; }
         if (r) ok++; d.classList.add(r ? 'ok' : 'no'); out.textContent = r ? '✓' : '✕';
-        if (!r && f.t === 'n') { var h = pattern(typed(A[j]), [f.a]); if (h) out.textContent = '✕ ' + h; }
+        if (!r && f.t === 'n') { var h = pattern(typed(A[j], f.a), [f.a]); if (h) out.textContent = '✕ ' + h; }
       });
       if (!some && !all) { fs.querySelector('input,select').focus(); return 0; }
       var full = ok === tot, m = pkey(p.k); m.m = m.m || {}; m.m[q.n] = ok / tot; marked = true; keep(); c.classList.toggle('right', full); c.classList.toggle('wrong', !full);
@@ -482,8 +501,11 @@
     if (pkey(p.k).m && pkey(p.k).m[q.n] != null && hasVal(A) && !run.timed) setTimeout(function () { if (!q.mc) mark(false); }, 0);
     return { el: c, pts: q.pts, mark: mark, filled: function () { return hasVal(A); } };
   }
-  function sameFn(src, f) {
-    var a = compile(String(src).replace(/^\s*[a-zA-Z](\([a-z]\))?\s*=\s*/, '').replace(/\+\s*C\s*$/, '')), b = compile(f.e); if (!a || !b) return undefined;
+  function sameFn(src, f) { // every way to read the formula: one that fits is enough
+    var s = clean(src).replace(/^.*=/, '').replace(/\+\s*[Cck]\s*$/, ''), b = compile(f.e), l = [compile(s)].concat(A.functions(s, ['x']).map(function (g) { return function (x) { return g({ x: x }); }; })).filter(Boolean); if (!b || !l.length) return undefined;
+    return l.some(function (a) { return fitsFn(a, b, f); });
+  }
+  function fitsFn(a, b, f) {
     var xs = [0.7, 1.3, 2.4, 5.6, 6.3, 7.1, 9.2], d = [], n = 0;
     for (var i = 0; i < xs.length; i++) { var u = a(xs[i]), v = b(xs[i]); if (!isFinite(v)) continue; if (!isFinite(u)) return false; n++; d.push(u - v); if (!f.pr && Math.abs(u - v) > 1e-3 * Math.max(1e-3, Math.abs(v))) return false; }
     if (f.pr) return d.every(function (z) { return Math.abs(z - d[0]) < 2e-3 * Math.max(1, Math.abs(d[0])); }); return n > 0;
@@ -504,7 +526,7 @@
     '.hp-more{border:0;background:none;color:var(--acc);font:700 15px/1.4 var(--sans,system-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px 2px;min-height:42px;text-align:left}.hp-more::before{content:"✎ ";text-decoration:none}',
     '.hp-fb{display:none}.hp-fb.on{display:block;margin-top:12px;border-radius:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ochre,var(--acc))}.hp-fb.good{border-left-color:var(--green)}.hp-fb.bad{border-left-color:var(--red)}.hp-fb p{margin:0 0 8px;max-width:72ch}.hp-fb>:last-child{margin-bottom:0}.hp-good{color:var(--green)}.hp-bad{color:var(--red)}.hp-good b,.hp-bad b{color:inherit}.hp-m{font-family:var(--math,serif);font-size:1.06em;white-space:nowrap}.hp-small{font-size:14px;color:var(--fg2);margin:0 0 8px}',
     '.hp-read a,a.hp-read{color:var(--acc);font-weight:700}.hp-step{border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:0 0 8px;background:var(--bg2)}.hp-step summary{cursor:pointer;font-weight:700}.hp-stepb{margin-top:8px;overflow-x:auto}',
-    '.hp-words span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 10px;margin:2px 0;font-size:14px}.hp-words .ok{border-color:var(--green);color:var(--green)}.hp-model{background:var(--bg2);border-radius:10px;padding:10px 12px;margin:0 0 10px}',
+    '.hp-look{margin:0 0 8px;padding-left:20px}.hp-look li{margin:2px 0}.hp-look .hp-m,.hp-fb p .hp-m{white-space:normal;overflow-wrap:anywhere}.hp-words span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 10px;margin:2px 0;font-size:14px}.hp-words .ok{border-color:var(--green);color:var(--green)}.hp-model{background:var(--bg2);border-radius:10px;padding:10px 12px;margin:0 0 10px}',
     '.hp-photo{margin-top:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.hp-photo[hidden]{display:none}.hp-pic img{display:block;width:100%;max-height:560px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:8px}.hp-one{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-x:auto;margin-bottom:10px}.hp-one h5{margin:0 0 6px;font-size:16px;outline:0}.hp-tip:not(:empty){margin:10px 0}.hp-walk>.btn{margin-top:10px}',
     '.hp-papers pre{white-space:pre-wrap!important;overflow-wrap:anywhere;max-width:100%;margin:0}.hp-papers .hp-f{min-width:0}.hp-papers fieldset,.hp-papers label,.hp-papers label>*{min-width:0}.hp-papers{margin:6px 0 30px}.hp-lead{max-width:72ch;color:var(--fg2)}.hp-pick{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:14px 0 6px}.hp-pick label{font-weight:700}.hp-pick select{width:auto;max-width:100%;margin:0;min-height:44px}',
     '.hp-gh,.hp-old{margin:26px 0 8px;font-size:21px}.hp-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}.hp-list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 16px;align-items:center;padding:11px 16px;margin:0;border-top:1px solid var(--line)}.hp-list li:first-child{border-top:0}.hp-pt b{display:block;font-size:17px;line-height:1.3}.hp-pt span{color:var(--fg2);font-size:14px}.hp-st{font:600 13.5px/1.4 var(--sans,system-ui);color:var(--fg2);white-space:nowrap}.hp-st.done{color:var(--green)}.hp-st.open{color:var(--ochre,var(--acc))}.hp-pb{display:flex;gap:8px}',

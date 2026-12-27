@@ -461,6 +461,7 @@
 
   /* 22 Dec 2026: answer boxes, "find my mistake", photo check and the past-paper player (practice.js); semester headings in the course menu (coursenav.js) */
   Object.assign(D.en, {
+    pr_type_hint: 'Type maths the way you like: x1 or x_1, ab or a*b, x^(1/2) or sqrt(x), 1/2 or 0.5 or 0,5. For several results, write one per line or put ; between them.', pr_look: 'Look at this again:', pr_unread: 'I could not read: {0}.', pr_power: 'Your powers were not clear, so I read them like the solution. Write them with ^ and brackets, for example x^(a-1).', pr_formulas_ok: 'Your formulas are right.', pr_compare: 'Compare your answer with the model answer.', pr_differently: 'I wrote the same thing differently',
     pr_work: 'Your working', pr_work_hint: 'One step per line, for example: 20 000 × 1.03^2 = 21 218', pr_final: 'Your answer', pr_final_hint: 'Write your result, or a short answer in your own words.',
     pr_check: 'Check my answer', pr_find: 'Find my mistake', pr_open: 'Write my working and find my mistake', pr_photo: 'Use a photo', pr_photo_again: 'Change the photo', pr_photo_drop: 'Remove the photo',
     pr_photo_alt: 'Photo of your working', pr_photo_note: 'The photo stays on this device. It is not saved and not sent.', pr_photo_go: 'Compare it step by step', pr_photo_bad: 'This file is not a photo we can open. Use a JPG or PNG.',
@@ -488,6 +489,7 @@
     cm_s1: 'Semester 1', cm_s2: 'Semester 2'
   });
   Object.assign(D.fr, {
+    pr_type_hint: 'Écris les maths comme tu veux : x1 ou x_1, ab ou a*b, x^(1/2) ou sqrt(x), 1/2 ou 0.5 ou 0,5. Pour plusieurs résultats, écris-en un par ligne ou sépare-les par ;', pr_look: 'Regarde encore une fois :', pr_unread: 'Je n’arrive pas à lire : {0}.', pr_power: 'Tes puissances n’étaient pas claires, je les ai lues comme dans la solution. Écris-les avec ^ et des parenthèses, par exemple x^(a-1).', pr_formulas_ok: 'Tes formules sont justes.', pr_compare: 'Compare ta réponse avec la réponse modèle.', pr_differently: 'J’ai écrit la même chose autrement',
     pr_work: 'Ton calcul', pr_work_hint: 'Une étape par ligne, par exemple : 20 000 × 1.03^2 = 21 218', pr_final: 'Ta réponse', pr_final_hint: 'Écris ton résultat, ou une courte réponse avec tes mots.',
     pr_check: 'Vérifier ma réponse', pr_find: 'Trouver mon erreur', pr_open: 'Écrire mon calcul et trouver mon erreur', pr_photo: 'Utiliser une photo', pr_photo_again: 'Changer la photo', pr_photo_drop: 'Enlever la photo',
     pr_photo_alt: 'Photo de ton calcul', pr_photo_note: 'La photo reste sur cet appareil. Elle n’est ni enregistrée ni envoyée.', pr_photo_go: 'Comparer étape par étape', pr_photo_bad: 'Ce fichier n’est pas une photo que nous pouvons ouvrir. Utilise un JPG ou un PNG.',
