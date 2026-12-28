@@ -6,7 +6,7 @@
   'use strict';
   var I = window.HEC_I18N, t = I.t, S = window.HEC_SRS, esc = S.esc, tn = S.tn, D = document;
   // [course, key in the progress table, sections, ids of retired sections]: keep in step with COURSES in index.html
-  var COURSES = [['statistics', 'progress-statistics', 123], ['mathematics', 'progress-mathematics', 122], ['economics', 'progress-economics', 83], ['financial-accounting', 'progress-accounting', 204],
+  var COURSES = [['statistics', 'progress-statistics', 123], ['mathematics', 'progress-mathematics', 122], ['economics', 'progress-economics', 93], ['financial-accounting', 'progress-accounting', 204],
     ['computer-models', 'progress-computer-models', 188, ['T3-1', 'T4-1', 'T5-1', 'T7-1', 'T7-8', 'T7-9', 'T7-11', 'T8-1', 'T8-15', 'T8-16', 'T8-17', 'T9-1']], ['management-ethics', 'progress-management', 126],
     ['mathematics-two', 'progress-mathematics-two', 34], ['statistics-two', 'progress-statistics-two', 30], ['programming', 'progress-programming', 46], ['organisational-behavior', 'progress-organisational-behavior', 36], ['economics-two', 'progress-economics-two', 33], ['droit-entreprise', 'progress-droit-entreprise', 49]];
   var RANGES = [7, 30, 90], DAY_MIN = 10;
